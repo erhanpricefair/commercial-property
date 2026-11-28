@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { url: `${SITE.url}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
       { url: `${SITE.url}/register`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+      { url: `${SITE.url}/house-and-land-cost-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
       ...pages,
       { url: `${SITE.url}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
       { url: `${SITE.url}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
@@ -37,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE.url}/register`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE.url}/house-and-land`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE.url}/house-and-land-cost-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/why-commercial-property`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/opportunities`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },

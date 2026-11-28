@@ -14,6 +14,9 @@ export const CONVERSION_EVENTS = {
   investorFormComplete: "investor_form_complete",
   guideDownload: "guide_download",
   contactRequest: "contact_request",
+  /** Fires once per visit when someone first changes a calculator figure. Carries no amounts. */
+  calculatorUsed: "calculator_used",
+  calculatorCta: "calculator_cta_click",
 } as const;
 
 export type ConversionEvent = (typeof CONVERSION_EVENTS)[keyof typeof CONVERSION_EVENTS];

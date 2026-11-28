@@ -138,8 +138,19 @@ export default function HouseLandHome() {
 
       <Section tone="canvas">
         <div className="container-page">
-          <SectionHeading eyebrow="Guides" title="Understand the process first" />
+          <SectionHeading eyebrow="Guides and tools" title="Understand the process first" />
           <ul className="mt-10 grid max-w-3xl gap-3">
+            <li>
+              <Link
+                href="/house-and-land-cost-calculator"
+                className="block rounded-xl border border-brass-200 bg-canvas-sunken px-5 py-4 text-[0.9375rem] font-semibold text-ink-900 transition hover:border-ink-300"
+              >
+                House and land cost calculator
+                <span className="mt-0.5 block text-sm font-normal text-ink-500">
+                  Estimate your total cost, loan and the interest while it&rsquo;s built.
+                </span>
+              </Link>
+            </li>
             {guides.map((g) => (
               <li key={g.slug}>
                 <Link

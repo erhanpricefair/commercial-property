@@ -133,6 +133,12 @@ code.
   time, so each deployment is its own build.
 - House and land email copy is separate (`house_land_*` templates) so a first
   home buyer never receives commercial copy.
+- `src/lib/calculators/house-land.ts` is the cost calculator's arithmetic, pure
+  and asserted in `tests/calculator.test.ts`. It runs in the browser and the
+  amounts a visitor types are never sent to the server or to analytics (only
+  the coarse budget band, and only if they register). **The stamp duty schedule
+  is unverified** until `DUTY_SCHEDULE_CHECKED_ON` is set; a test fails if
+  someone sets it without deleting the caveat test, on purpose.
 - Grants and concessions are described, never quantified. The figures and
   eligibility change, and a stale number on a page is worse than none.
 - The house and land welcome email says a builder may pay a fee. That is a

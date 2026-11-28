@@ -41,6 +41,7 @@ const HOUSE_LAND_COLUMNS = [
       { href: "/register", label: "Register your interest" },
       { href: "/house-and-land#how-it-works", label: "How It Works" },
       { href: "/first-home-buyer-house-and-land", label: "First Home Buyers" },
+      { href: "/house-and-land-cost-calculator", label: "Cost Calculator" },
       { href: "/contact", label: "Contact" },
     ],
   },

@@ -31,10 +31,20 @@ serves the house and land hub at `/house-and-land` and the guides.
 | Homepage / hub | `src/components/HouseLandHome.tsx` |
 | Five guide pages (SEO) | `src/lib/content/house-land.ts` |
 | Two paid-social pages at `/lp/*` | `src/lib/content/campaigns.ts` |
+| Cost calculator lead magnet (`/house-and-land-cost-calculator`) | `src/components/HouseLandCalculator.tsx`, `src/lib/calculators/house-land.ts` |
 | Email sequence (3 emails) | `src/lib/email/templates.ts` (`house_land_*`) |
 | Admin: segment filter, buyer type, coverage types | `/admin/investors`, `/admin/coverage` |
 
 ## Before you launch
+
+0. **Verify the stamp duty schedule.** The calculator's Victorian duty table in
+   `src/lib/calculators/house-land.ts` was written from memory and could not be
+   checked against the State Revenue Office when it was built. Compare it with
+   the current published schedule, fix any difference, set
+   `DUTY_SCHEDULE_CHECKED_ON`, and delete the caveat test in
+   `tests/calculator.test.ts`. Buyers can override the figure, but don't launch
+   a tool that is wrong by default. Everything else in the calculator
+   (loan, interest, repayments) is plain arithmetic covered by tests.
 
 1. **Confirm what you are allowed to advertise.** Pages describe categories
    only: no builder, estate, address or package. Keep it that way unless your

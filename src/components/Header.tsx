@@ -19,6 +19,7 @@ const HOUSE_LAND_NAV = [
   { href: "/house-and-land#how-it-works", label: "How It Works" },
   { href: "/first-home-buyer-house-and-land", label: "First Home Buyers" },
   { href: "/house-and-land-packages-melbourne", label: "Packages" },
+  { href: "/house-and-land-cost-calculator", label: "Calculator" },
   { href: "/construction-loan-stages-explained", label: "Finance" },
 ];
 
