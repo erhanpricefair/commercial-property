@@ -136,10 +136,13 @@ code.
 - `src/lib/calculators/house-land.ts` is the cost calculator's arithmetic, pure
   and asserted in `tests/calculator.test.ts`. It runs in the browser and the
   amounts a visitor types are never sent to the server or to analytics (only
-  the coarse budget band, and only if they register). **The stamp duty schedule
-  is unverified** until `DUTY_SCHEDULE_CHECKED_ON` is set; a test fails if
-  someone sets it without deleting the caveat test, on purpose.
-- Grants and concessions are described, never quantified. The figures and
+  the coarse budget band, and only if they register). Victorian duty (general,
+  PPR concession, first home buyer) is pinned to figures from the SRO's own
+  calculator in `tests/calculator.test.ts`, with the date checked in
+  `DUTY_SCHEDULE_CHECKED_ON`. When the SRO changes rates, re-run those cases
+  and update both together. Never hand-edit a rate without a source.
+- Outside the calculator, grants and concessions are described, never
+  quantified, and the calculator never includes grants. The figures and
   eligibility change, and a stale number on a page is worse than none.
 - The house and land welcome email says a builder may pay a fee. That is a
   disclosure, not marketing: do not remove it. Confirm it matches the real

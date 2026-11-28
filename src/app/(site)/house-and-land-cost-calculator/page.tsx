@@ -24,8 +24,8 @@ const FAQS = [
     a: "When land and the build are bought under separate contracts, duty is generally charged on the land rather than the finished home. How your purchase is structured can change this, so confirm it with your conveyancer.",
   },
   {
-    q: "Does this include the first home buyer grant or duty concessions?",
-    a: "No. Eligibility, caps and conditions change and depend on your circumstances, so this shows duty before any concession. Check current rules with the State Revenue Office, and ask your broker which schemes may apply.",
+    q: "Does this include first home buyer and home buyer duty savings?",
+    a: "Yes, for Victorian duty. Choose whether you're investing, buying your home, or buying your first home, and the estimate uses the State Revenue Office's rates for that option. Whether you qualify depends on conditions such as moving in on time and, for first home buyers, never having owned and lived in a home before, so confirm with the State Revenue Office or your conveyancer. Grants such as the First Home Owner Grant are not included.",
   },
   {
     q: "How accurate is the interest figure?",
@@ -80,8 +80,10 @@ export default function CalculatorPage() {
               and fees paid from your own cash, which is how lenders commonly work.
             </p>
             <p>
-              It leaves out grants and concessions, mortgage insurance, rate changes, ongoing costs
-              such as council rates and insurance, and anything that varies by lender. If your loan
+              Stamp duty uses the Victorian State Revenue Office&rsquo;s rates for the option you
+              choose, on the land only. It leaves out grants, mortgage insurance, rate changes,
+              ongoing costs such as council rates and insurance, and anything that varies by
+              lender. If your loan
               is more than 80% of the land and build price, the calculator says so, because
               mortgage insurance may then apply.
             </p>

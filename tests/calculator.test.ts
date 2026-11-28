@@ -4,11 +4,12 @@ import {
   BUILD_STAGES,
   DEFAULT_INPUT,
   DUTY_SCHEDULE_CHECKED_ON,
-  VIC_GENERAL_DUTY,
   budgetBandFor,
   calculate,
   generalDuty,
   monthlyRepayment,
+  vicDuty,
+  type BuyerSituation,
   type CalcInput,
 } from "../src/lib/calculators/house-land.ts";
 import { BUDGETS } from "../src/lib/taxonomy.ts";
@@ -22,37 +23,78 @@ import { BUDGETS } from "../src/lib/taxonomy.ts";
 const near = (actual: number, expected: number, tolerance = 1) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ~${expected}, got ${actual}`);
 
-describe("stamp duty schedule", () => {
-  test("is continuous at each band boundary below the flat-rate band", () => {
-    // A discontinuity inside the graduated bands would mean a typo in the table.
-    assert.equal(generalDuty(25_000), 350);
-    assert.equal(generalDuty(130_000), 2_870);
-    assert.equal(generalDuty(130_001), 2_870); // 6% of $1 rounds away
+/**
+ * Every figure below was produced by the State Revenue Office's own calculator
+ * (e-business.sro.vic.gov.au/calculators/land-transfer-duty) on 28 November
+ * 2026, contract date 28/11/2026, vacant land, residential, not foreign, not
+ * regional commercial. "home" answered PPR yes / first home no; "first_home"
+ * answered both yes; "investor" answered PPR no.
+ *
+ * If the SRO changes its rates these will fail, which is the point: re-run the
+ * SRO calculator, update the figures and DUTY_SCHEDULE_CHECKED_ON together.
+ */
+const SRO_FIXTURES: [BuyerSituation, number, number][] = [
+  ["investor", 380_000, 17_870],
+  ["investor", 960_000, 52_670],
+  ["investor", 960_001, 52_800],
+  ["investor", 2_500_000, 142_500],
+  ["home", 380_000, 15_370],
+  ["home", 380_005, 15_370],
+  ["home", 440_000, 18_370],
+  ["home", 500_000, 21_970],
+  ["home", 550_000, 24_970],
+  ["home", 550_001, 28_070],
+  ["first_home", 380_000, 0],
+  ["first_home", 600_000, 0],
+  ["first_home", 600_001, 0],
+  ["first_home", 650_000, 11_356],
+  ["first_home", 700_000, 24_713],
+  ["first_home", 749_999, 40_069],
+  ["first_home", 750_000, 40_070],
+  ["first_home", 760_000, 40_670],
+];
+
+describe("stamp duty matches the State Revenue Office calculator", () => {
+  for (const [situation, value, expected] of SRO_FIXTURES) {
+    test(`${situation} at ${value} gives ${expected}`, () => {
+      assert.equal(vicDuty(value, situation), expected);
+    });
+  }
+
+  test("the SRO's published worked examples (PPR concession page)", () => {
+    assert.equal(generalDuty(400_000), 19_070);
+    assert.equal(vicDuty(400_000, "home"), 16_370);
+    assert.equal(generalDuty(550_000), 28_070);
+    assert.equal(vicDuty(550_000, "home"), 24_970);
   });
 
-  test("worked examples", () => {
-    assert.equal(generalDuty(0), 0);
-    assert.equal(generalDuty(380_000), 2_870 + 250_000 * 0.06);
-    assert.equal(generalDuty(960_000), 2_870 + 830_000 * 0.06);
-    assert.equal(generalDuty(960_001), Math.round(960_001 * 0.055));
+  test("the schedule records when it was last checked", () => {
+    assert.ok(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(DUTY_SCHEDULE_CHECKED_ON));
   });
 
-  test("never negative or NaN, and rises with value inside the graduated bands", () => {
-    for (const bad of [-5, Number.NaN, Number.POSITIVE_INFINITY]) assert.equal(generalDuty(bad), 0);
-    let previous = 0;
-    for (let v = 10_000; v <= 960_000; v += 10_000) {
-      const d = generalDuty(v);
-      assert.ok(d >= previous, `duty fell at ${v}`);
-      previous = d;
+  test("a concession never costs more than general duty", () => {
+    for (let v = 10_000; v <= 1_000_000; v += 5_000) {
+      const general = vicDuty(v, "investor");
+      assert.ok(vicDuty(v, "home") <= general, `home above general at ${v}`);
+      assert.ok(vicDuty(v, "first_home") <= general, `first home above general at ${v}`);
     }
   });
 
-  test("the schedule is flagged as unchecked until someone verifies it", () => {
-    // This test exists to make the caveat impossible to forget. When the
-    // schedule has been compared with the State Revenue Office, set
-    // DUTY_SCHEDULE_CHECKED_ON to the date and delete this test.
-    assert.equal(DUTY_SCHEDULE_CHECKED_ON, null);
-    assert.ok(VIC_GENERAL_DUTY.length > 0);
+  test("never negative or NaN", () => {
+    for (const bad of [-5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      assert.equal(generalDuty(bad), 0);
+      assert.equal(vicDuty(bad, "first_home"), 0);
+    }
+  });
+
+  test("calculate() uses the buyer's situation, and falls back to no concession", () => {
+    assert.equal(calculate({ ...DEFAULT_INPUT, buyerSituation: "first_home" }).duty, 0);
+    assert.equal(calculate({ ...DEFAULT_INPUT, buyerSituation: "home" }).duty, 15_370);
+    assert.equal(calculate({ ...DEFAULT_INPUT, buyerSituation: "investor" }).duty, 17_870);
+    assert.equal(
+      calculate({ ...DEFAULT_INPUT, buyerSituation: "nonsense" as BuyerSituation }).duty,
+      17_870,
+    );
   });
 });
 

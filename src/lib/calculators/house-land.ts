@@ -17,19 +17,35 @@
 /* ------------------------------------------------------------------ */
 
 /**
- * GENERAL (no concession) residential land transfer duty, Victoria.
+ * Victorian land transfer duty, checked against the State Revenue Office.
  *
- * UNVERIFIED: written from memory of a previously published schedule and NOT
- * checked against the State Revenue Office when this was added (the build
- * environment could not reach it). Rates change. Before relying on this
- * publicly, compare it with the current SRO schedule and update
- * `DUTY_SCHEDULE_CHECKED_ON`. The calculator also lets the buyer override the
- * figure, so a stale schedule can't trap anyone.
+ * Sources (checked on DUTY_SCHEDULE_CHECKED_ON):
+ *   - General rates (non-PPR), contracts on or after 1 July 2021:
+ *     sro.vic.gov.au/about-us/rates-and-statistics/current-rates/
+ *       land-transfer-duty-non-principal-place-residence-current-rates
+ *   - PPR concession rates (up to $550,000):
+ *     .../land-transfer-duty-principal-place-residence-current-rates
+ *   - PPR concession on vacant land, land value only:
+ *     sro.vic.gov.au/buying-property/land-transfer-stamp-duty/
+ *       concessions-exemptions-and-waivers/principal-place-residence-duty-concession
+ *   - First home buyer exemption (to $600,000) and reduction (to $750,000),
+ *     vacant land assessed on the land only:
+ *     .../concessions-exemptions-and-waivers/first-home-buyers/
+ *       first-home-buyer-duty-exemption-or-concession
+ *
+ * The first home buyer reduction between $600,000 and $750,000 is not
+ * published as a formula. It was derived from the SRO's own calculator
+ * (e-business.sro.vic.gov.au/calculators/land-transfer-duty) and every figure
+ * it produced is pinned in tests/calculator.test.ts. The SRO rounds down to
+ * the whole dollar, and so does this.
+ *
+ * Rates change. When the SRO updates them, re-run those fixtures and update
+ * the date below.
  */
-export const DUTY_SCHEDULE_CHECKED_ON: string | null = null;
+export const DUTY_SCHEDULE_CHECKED_ON = "2026-11-28";
 
 export type DutyBand = {
-  /** Applies to values above this amount (exclusive of the previous band). */
+  /** Applies to values above this amount. */
   over: number;
   /** Fixed amount at the bottom of the band. */
   base: number;
@@ -44,17 +60,70 @@ export const VIC_GENERAL_DUTY: DutyBand[] = [
   { over: 25_000, base: 350, rate: 0.024 },
   { over: 130_000, base: 2_870, rate: 0.06 },
   { over: 960_000, base: 0, rate: 0.055, flatOnTotal: true },
+  // Premium rate from 1 July 2021.
+  { over: 2_000_000, base: 110_000, rate: 0.065 },
 ];
 
-/** Duty on a dutiable value, before any concession or exemption. */
-export function generalDuty(value: number, schedule: DutyBand[] = VIC_GENERAL_DUTY): number {
-  if (!Number.isFinite(value) || value <= 0) return 0;
+/** Principal place of residence concession. Only applies up to the cap. */
+export const VIC_PPR_DUTY: DutyBand[] = [
+  { over: 0, base: 0, rate: 0.014 },
+  { over: 25_000, base: 350, rate: 0.024 },
+  { over: 130_000, base: 2_870, rate: 0.05 },
+  { over: 440_000, base: 18_370, rate: 0.06 },
+];
+export const VIC_PPR_CAP = 550_000;
+
+export const VIC_FHB_EXEMPT_TO = 600_000;
+export const VIC_FHB_REDUCED_TO = 750_000;
+
+/**
+ * Whose purchase this is, which decides the duty schedule. Defaults to the
+ * one with no concession: overstating duty is a nuisance, understating it can
+ * leave a buyer short at settlement.
+ */
+export const BUYER_SITUATIONS = ["investor", "home", "first_home"] as const;
+export type BuyerSituation = (typeof BUYER_SITUATIONS)[number];
+
+function applySchedule(value: number, schedule: DutyBand[]): number {
   let band = schedule[0];
   for (const b of schedule) {
     if (value > b.over) band = b;
   }
-  const duty = band.flatOnTotal ? value * band.rate : band.base + (value - band.over) * band.rate;
-  return Math.round(duty);
+  return band.flatOnTotal ? value * band.rate : band.base + (value - band.over) * band.rate;
+}
+
+/** Duty on a dutiable value at general rates, no concession. Rounded down, as the SRO does. */
+export function generalDuty(value: number, schedule: DutyBand[] = VIC_GENERAL_DUTY): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.floor(applySchedule(value, schedule));
+}
+
+/**
+ * Duty for a buyer's situation. For a house and land purchase under split
+ * contracts, `value` is the land price: the SRO assesses vacant land on the
+ * land only, for both the PPR concession and the first home buyer benefit.
+ *
+ * Eligibility (moving in on time, never having owned a home, and so on) is
+ * the buyer's to confirm; the page says so next to the choice.
+ */
+export function vicDuty(value: number, situation: BuyerSituation = "investor"): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const general = applySchedule(value, VIC_GENERAL_DUTY);
+
+  if (situation === "first_home") {
+    if (value <= VIC_FHB_EXEMPT_TO) return 0;
+    if (value < VIC_FHB_REDUCED_TO) {
+      const share = (value - VIC_FHB_EXEMPT_TO) / (VIC_FHB_REDUCED_TO - VIC_FHB_EXEMPT_TO);
+      return Math.floor(general * share);
+    }
+    return Math.floor(general);
+  }
+
+  if (situation === "home" && value <= VIC_PPR_CAP) {
+    return Math.floor(applySchedule(value, VIC_PPR_DUTY));
+  }
+
+  return Math.floor(general);
 }
 
 /* ------------------------------------------------------------------ */
@@ -95,6 +164,8 @@ export type CalcInput = {
   buildMonths: number;
   /** What the buyer pays in rent each week while the home is built. */
   currentRentPerWeek: number;
+  /** Decides the duty schedule. Anything unrecognised is treated as "investor". */
+  buyerSituation?: BuyerSituation;
   /** If set, replaces the calculated duty. */
   dutyOverride?: number | null;
 };
@@ -157,7 +228,12 @@ export function calculate(input: CalcInput): CalcResult {
       ? round(input.dutyOverride)
       : null;
   // Under a split contract duty is charged on the land, not the finished home.
-  const duty = override ?? generalDuty(land);
+  const situation: BuyerSituation = (BUYER_SITUATIONS as readonly string[]).includes(
+    input.buyerSituation ?? "",
+  )
+    ? (input.buyerSituation as BuyerSituation)
+    : "investor";
+  const duty = override ?? vicDuty(land, situation);
 
   const propertyCost = land + build + extras;
   const totalCost = propertyCost + duty + other;
@@ -247,5 +323,6 @@ export const DEFAULT_INPUT: CalcInput = {
   loanTermYears: 30,
   buildMonths: 9,
   currentRentPerWeek: 500,
+  buyerSituation: "investor",
   dutyOverride: null,
 };

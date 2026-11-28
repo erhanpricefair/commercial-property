@@ -5,8 +5,12 @@ import InlineForm from "@/components/InlineForm";
 import {
   BUILD_STAGES,
   DEFAULT_INPUT,
+  VIC_FHB_EXEMPT_TO,
+  VIC_FHB_REDUCED_TO,
+  VIC_PPR_CAP,
   budgetBandFor,
   calculate,
+  type BuyerSituation,
   type CalcInput,
 } from "@/lib/calculators/house-land";
 import { CONVERSION_EVENTS, trackEvent } from "@/lib/analytics";
@@ -56,6 +60,24 @@ const MONEY_FIELDS: Field[] = [
   },
 ];
 
+const SITUATIONS: { value: BuyerSituation; label: string; note: string }[] = [
+  {
+    value: "investor",
+    label: "Investing",
+    note: "General rates. No concession applies when you won't live in the home.",
+  },
+  {
+    value: "home",
+    label: "My home",
+    note: `The principal place of residence concession may apply if the land is worth up to ${aud.format(VIC_PPR_CAP)}. You generally need to move in by the earlier of 12 months after the occupancy certificate or 36 months after settlement.`,
+  },
+  {
+    value: "first_home",
+    label: "First home",
+    note: `First home buyers may pay no duty on land up to ${aud.format(VIC_FHB_EXEMPT_TO)}, and reduced duty up to ${aud.format(VIC_FHB_REDUCED_TO)}. Eligibility conditions apply, including never having owned and lived in a home in Australia and moving in on time.`,
+  },
+];
+
 /** "$1,234" or "1234" → 1234. Anything unparseable is 0, never NaN. */
 function parseMoney(raw: string): number {
   const n = Number(raw.replace(/[^0-9.]/g, ""));
@@ -75,6 +97,7 @@ export default function HouseLandCalculator() {
     loanTermYears: String(DEFAULT_INPUT.loanTermYears),
     dutyOverride: "",
   });
+  const [situation, setSituation] = useState<BuyerSituation>("investor");
   const [formBand, setFormBand] = useState<ReturnType<typeof budgetBandFor> | null>(null);
   const usedRef = useRef(false);
 
@@ -90,10 +113,24 @@ export default function HouseLandCalculator() {
       buildMonths: parseMoney(raw.buildMonths) || DEFAULT_INPUT.buildMonths,
       currentRentPerWeek: parseMoney(raw.currentRentPerWeek),
       dutyOverride: raw.dutyOverride.trim() === "" ? null : parseMoney(raw.dutyOverride),
+      buyerSituation: situation,
     }),
-    [raw],
+    [raw, situation],
   );
   const result = useMemo(() => calculate(input), [input]);
+
+  function markUsed() {
+    if (!usedRef.current) {
+      usedRef.current = true;
+      captureAttribution();
+      trackEvent(CONVERSION_EVENTS.calculatorUsed);
+    }
+  }
+
+  function chooseSituation(next: BuyerSituation) {
+    markUsed();
+    setSituation(next);
+  }
 
   function update(key: string, value: string) {
     if (!usedRef.current) {
@@ -133,6 +170,30 @@ export default function HouseLandCalculator() {
             your own.
           </p>
         </div>
+
+        <fieldset>
+          <legend className="field-label">Who is buying?</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {SITUATIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => chooseSituation(option.value)}
+                aria-pressed={situation === option.value}
+                className={`btn min-h-[3rem] w-full border px-2 text-sm ${
+                  situation === option.value
+                    ? "border-ink-900 bg-ink-900 text-canvas"
+                    : "border-ink-200 bg-canvas-raised text-ink-700 hover:border-ink-300"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-ink-500">
+            {SITUATIONS.find((o) => o.value === situation)?.note}
+          </p>
+        </fieldset>
 
         {MONEY_FIELDS.map((f) => (
           <div key={f.key}>
@@ -216,8 +277,9 @@ export default function HouseLandCalculator() {
             />
           </div>
           <p id="calc-duty-hint" className="mt-1.5 text-xs text-ink-400">
-            Left blank, we estimate duty on the land only, before any concession. If you have a
-            figure from the State Revenue Office calculator or your conveyancer, enter it here.
+            Left blank, we estimate Victorian duty on the land only, using the State Revenue
+            Office&rsquo;s rates for the option you chose above. If your conveyancer has given you a
+            figure, enter it here instead.
           </p>
         </div>
       </form>
@@ -306,9 +368,11 @@ export default function HouseLandCalculator() {
 
         <p className="text-xs leading-relaxed text-ink-500">
           This is a general estimate from the figures you entered. It is not a loan approval, a
-          quote or advice. It does not include grants, concessions, mortgage insurance, ongoing
-          costs or changes in interest rates, and real figures depend on your circumstances. Check
-          current rules with the State Revenue Office and speak to a licensed broker or adviser.
+          quote or advice. Duty assumes Victorian property bought under separate land and build
+          contracts and that you meet the conditions for the option you chose. It does not include
+          grants, mortgage insurance, ongoing costs or changes in interest rates. Confirm your duty
+          with the State Revenue Office or your conveyancer and speak to a licensed broker or
+          adviser.
         </p>
 
         {/* ---------- Turn the numbers into a registration ---------- */}
