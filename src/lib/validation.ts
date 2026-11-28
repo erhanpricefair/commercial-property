@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   BUDGETS,
+  BUYER_TYPES,
   CONTACT_METHODS,
   FINANCE_STATUSES,
   LOCATIONS,
@@ -39,6 +40,8 @@ const attributionFields = {
 
 export const leadSchema = z.object({
   propertyType: z.enum(PROPERTY_TYPES),
+  /** House and land segment only. The segment itself is derived from propertyType. */
+  buyerType: z.enum(BUYER_TYPES).optional(),
   budget: z.enum(BUDGETS),
   locationScope: z.enum(LOCATIONS),
   locationFree: z.string().trim().max(120).optional().or(z.literal("")),

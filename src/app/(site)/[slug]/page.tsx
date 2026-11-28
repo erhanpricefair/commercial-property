@@ -12,7 +12,7 @@ import {
   WarehouseArt,
 } from "@/components/Imagery";
 import { LANDING_PAGES, getLandingPage } from "@/lib/content/landing-pages";
-import { SITE } from "@/lib/site";
+import { SEGMENT, SITE } from "@/lib/site";
 
 const ART = {
   warehouse: WarehouseArt,
@@ -29,7 +29,18 @@ const ART = {
  * here can never leak an opportunity because it has no access to one.
  */
 export function generateStaticParams() {
-  return LANDING_PAGES.map((page) => ({ slug: page.slug }));
+  return visiblePages().map((page) => ({ slug: page.slug }));
+}
+
+/**
+ * The house and land deployment serves only its own pages; the commercial
+ * deployment serves commercial pages and the house and land guides too, so
+ * they are reachable from that domain as well.
+ */
+function visiblePages() {
+  return SEGMENT === "house_land"
+    ? LANDING_PAGES.filter((p) => p.segment === "house_land")
+    : LANDING_PAGES;
 }
 
 export const dynamicParams = false;
@@ -41,7 +52,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const page = getLandingPage(slug);
-  if (!page) return {};
+  if (!page || !visiblePages().includes(page)) return {};
 
   return {
     title: page.metaTitle,
@@ -63,9 +74,10 @@ export default async function LandingPageRoute({
 }) {
   const { slug } = await params;
   const page = getLandingPage(slug);
-  if (!page) notFound();
+  if (!page || !visiblePages().includes(page)) notFound();
 
   const Art = ART[page.art];
+  const hl = page.segment === "house_land";
 
   // FAQPage schema is safe here: the questions are generic education and
   // contain no property, address, price or development reference.
@@ -100,9 +112,12 @@ export default async function LandingPageRoute({
               <p className="mt-6 max-w-xl text-lg leading-[1.65] text-ink-600">{page.intro}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <a href="#register" className="btn-primary">
-                  See Current Opportunities
+                  {hl ? "See What May Suit" : "See Current Opportunities"}
                 </a>
-                <Link href="/how-it-works" className="btn-secondary">
+                <Link
+                  href={hl ? "/house-and-land#how-it-works" : "/how-it-works"}
+                  className="btn-secondary"
+                >
                   How It Works
                 </Link>
               </div>
@@ -148,6 +163,7 @@ export default async function LandingPageRoute({
               <InlineForm
                 source={`seo:${page.slug}`}
                 prefill={page.prefill}
+                segment={hl ? "house_land" : "commercial"}
                 heading="See what may suit"
                 subheading="About two minutes. No obligation."
               />
@@ -166,8 +182,11 @@ export default async function LandingPageRoute({
                     );
                   })}
                   <li>
-                    <Link href="/resources" className="text-sm leading-snug text-ink-600 hover:text-ink-900">
-                      All investor resources
+                    <Link
+                      href={hl ? "/house-and-land" : "/resources"}
+                      className="text-sm leading-snug text-ink-600 hover:text-ink-900"
+                    >
+                      {hl ? "All house and land guides" : "All investor resources"}
                     </Link>
                   </li>
                 </ul>
@@ -191,12 +210,22 @@ export default async function LandingPageRoute({
         </div>
       </Section>
 
-      <CtaBand
-        title="Tell us what you're looking for"
-        body="Register your investment criteria and we'll identify commercial property opportunities that may suit your budget, strategy and objectives."
-        secondaryLabel="Read the investor guide"
-        secondaryHref="/guide"
-      />
+      {hl ? (
+        <CtaBand
+          title="Tell us what you're looking for"
+          body="Share your budget, area and timing and we'll identify house and land options that may suit you."
+          primaryLabel="Register your interest"
+          secondaryLabel="All house and land guides"
+          secondaryHref="/house-and-land"
+        />
+      ) : (
+        <CtaBand
+          title="Tell us what you're looking for"
+          body="Register your investment criteria and we'll identify commercial property opportunities that may suit your budget, strategy and objectives."
+          secondaryLabel="Read the investor guide"
+          secondaryHref="/guide"
+        />
+      )}
 
       <script
         type="application/ld+json"

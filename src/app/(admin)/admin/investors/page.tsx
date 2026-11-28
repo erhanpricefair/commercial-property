@@ -13,7 +13,9 @@ import {
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
   LOCATION_OPTIONS,
+  HOUSE_LAND_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
+  SEGMENT_LABELS,
   labelFor,
 } from "@/lib/taxonomy";
 
@@ -38,6 +40,7 @@ export default async function InvestorsPage({ searchParams }: { searchParams: Se
     propertyType: get("propertyType") || undefined,
     budget: get("budget") || undefined,
     locationScope: get("locationScope") || undefined,
+    segment: get("segment") || undefined,
     search: get("q") || undefined,
     campaign: get("campaign") || undefined,
     utmSource: get("utmSource") || undefined,
@@ -60,6 +63,7 @@ export default async function InvestorsPage({ searchParams }: { searchParams: Se
       propertyType: filters.propertyType,
       budget: filters.budget,
       locationScope: filters.locationScope,
+      segment: filters.segment,
       q: filters.search,
       campaign: filters.campaign,
       utmSource: filters.utmSource,
@@ -109,8 +113,13 @@ export default async function InvestorsPage({ searchParams }: { searchParams: Se
             options={LEAD_STATUSES.map((s) => ({ value: s, label: LEAD_STATUS_LABELS[s] }))} />
           <Select name="classification" label="Score" value={filters.classification}
             options={LEAD_CLASSIFICATIONS.map((c) => ({ value: c, label: c }))} />
+          <Select name="segment" label="Business" value={filters.segment}
+            options={[
+              { value: "commercial", label: SEGMENT_LABELS.commercial },
+              { value: "house_land", label: SEGMENT_LABELS.house_land },
+            ]} />
           <Select name="propertyType" label="Property type" value={filters.propertyType}
-            options={PROPERTY_TYPE_OPTIONS} />
+            options={[...PROPERTY_TYPE_OPTIONS, ...HOUSE_LAND_TYPE_OPTIONS]} />
           <Select name="budget" label="Budget" value={filters.budget} options={BUDGET_OPTIONS} />
           <Select name="locationScope" label="Location" value={filters.locationScope}
             options={LOCATION_OPTIONS} />
@@ -189,7 +198,12 @@ export default async function InvestorsPage({ searchParams }: { searchParams: Se
                   {row.mobile && <p className="text-xs text-ink-400">{row.mobile}</p>}
                 </td>
                 <td className="px-4 py-3 text-xs text-ink-600">
-                  <p>{labelFor("propertyType", row.property_type)}</p>
+                  <p>
+                    {labelFor("propertyType", row.property_type)}
+                    {row.segment === "house_land" && row.buyer_type
+                      ? ` · ${labelFor("buyerType", row.buyer_type)}`
+                      : ""}
+                  </p>
                   <p>{labelFor("budget", row.budget)}</p>
                   <p>
                     {labelFor("location", row.location_scope)}

@@ -3,40 +3,29 @@ import "../globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Analytics, { GtmNoScript } from "@/components/Analytics";
-import { SITE } from "@/lib/site";
+import { SEGMENT_COPY, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Commercial Property Investment Opportunities Melbourne | Investor Access",
+    default: SEGMENT_COPY.defaultTitle,
     template: `%s | ${SITE.name}`,
   },
-  description:
-    "Explore selected commercial property investment opportunities across Melbourne. Register your criteria and receive opportunities that may suit your budget and investment strategy.",
+  description: SEGMENT_COPY.metaDescription,
   applicationName: SITE.name,
-  keywords: [
-    "commercial property investment",
-    "commercial property Melbourne",
-    "warehouse investment",
-    "industrial property investment",
-    "storage investment",
-    "small commercial property",
-    "income producing property",
-  ],
+  keywords: [...SEGMENT_COPY.keywords],
   openGraph: {
     type: "website",
     locale: "en_AU",
     siteName: SITE.name,
-    title: "Commercial Property Investment Opportunities Melbourne | Investor Access",
-    description:
-      "Register your investment criteria and we'll identify commercial property opportunities that may suit your budget, strategy and objectives.",
+    title: SEGMENT_COPY.defaultTitle,
+    description: SITE.description,
     url: SITE.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Commercial Property Investment Opportunities | Investor Access",
-    description:
-      "Register your investment criteria and we'll identify commercial property opportunities that may suit your budget, strategy and objectives.",
+    title: SEGMENT_COPY.defaultTitle,
+    description: SITE.description,
   },
   robots: {
     index: true,
@@ -71,7 +60,7 @@ const organisationSchema = {
     { "@type": "State", name: "Victoria" },
     { "@type": "Country", name: "Australia" },
   ],
-  serviceType: "Commercial property investor matching service",
+  serviceType: SEGMENT_COPY.serviceType,
   ...(SITE.email ? { email: SITE.email } : {}),
 };
 

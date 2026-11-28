@@ -32,6 +32,9 @@ export type IntegrationPayload = {
     consentMarketing: boolean;
   };
   criteria?: {
+    /** Not mapped to a CRM property: HubSpot rejects properties that don't exist yet. */
+    segment?: string;
+    buyerType?: string | null;
     propertyType: string;
     budget: string;
     locationScope: string;

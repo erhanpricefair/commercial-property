@@ -6,7 +6,7 @@ import {
   COMPLETION_LABELS,
   COMPLETION_STATUSES,
   COVERAGE_REGIONS,
-  PROPERTY_TYPE_OPTIONS,
+  ALL_ASSET_TYPE_OPTIONS,
   labelFor,
   regionLabel,
 } from "@/lib/taxonomy";
@@ -74,7 +74,7 @@ export default async function CoveragePage() {
         <form action={createCoverageAction} className="grid gap-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Property type" htmlFor="propertyType">
             <select id="propertyType" name="propertyType" className="field-input !py-2.5 text-sm" required>
-              {PROPERTY_TYPE_OPTIONS.filter((o) => o.value !== "open").map((o) => (
+              {ALL_ASSET_TYPE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
@@ -165,7 +165,7 @@ export default async function CoveragePage() {
                   <input type="hidden" name="id" value={row.id} />
                   <Field label="Type" htmlFor={`t-${row.id}`}>
                     <select id={`t-${row.id}`} name="propertyType" defaultValue={row.property_type} className="field-input !py-2 text-sm">
-                      {PROPERTY_TYPE_OPTIONS.filter((o) => o.value !== "open").map((o) => (
+                      {ALL_ASSET_TYPE_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </select>

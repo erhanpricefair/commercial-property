@@ -1,16 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CheckList } from "@/components/ui";
+import { SEGMENT, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Registration Received",
-  description: "Thanks for registering for Commercial Investor Access. We've received your criteria.",
+  description: `Thanks for registering with ${SITE.name}. We've received your details.`,
   // A conversion confirmation page has no search value and shouldn't collect
   // organic traffic that skips the form.
   robots: { index: false, follow: true },
 };
 
-export default function ThankYouPage() {
+export default async function ThankYouPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ segment?: string }>;
+}) {
+  // The house and land form can sit on a commercial deployment (and the other
+  // way round), so the form says which it was rather than the page guessing.
+  const { segment } = await searchParams;
+  const hl = SEGMENT === "house_land" || segment === "house_land";
+
   return (
     <div className="bg-canvas-sunken">
       <div className="container-narrow py-16 sm:py-24">
@@ -22,7 +32,7 @@ export default function ThankYouPage() {
           </span>
 
           <h1 className="mt-6 font-display text-display-md text-ink-900">
-            Thanks — your criteria have been received
+            {hl ? "Thanks — your details have been received" : "Thanks — your criteria have been received"}
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[1.0625rem] leading-[1.7] text-ink-600">
             We&rsquo;ve sent a confirmation to your email. Here&rsquo;s what happens next.
@@ -32,15 +42,21 @@ export default function ThankYouPage() {
             {[
               {
                 t: "We review what's available",
-                d: "Your criteria are compared against the opportunities currently available through our network.",
+                d: hl
+                  ? "Your answers are compared against the house and land options currently available through our network."
+                  : "Your criteria are compared against the opportunities currently available through our network.",
               },
               {
                 t: "We get in touch if something fits",
-                d: "You'll hear from us using the contact method you selected. If nothing suitable is available right now, we'll keep your criteria on file.",
+                d: hl
+                  ? "You'll hear from us using the contact method you selected. If nothing suitable is available right now, we'll keep your details on file."
+                  : "You'll hear from us using the contact method you selected. If nothing suitable is available right now, we'll keep your criteria on file.",
               },
               {
                 t: "You decide",
-                d: "You review the information and decide whether you want to take it further. There's no obligation at any stage.",
+                d: hl
+                  ? "You review the information and decide whether you want to take it further. There's no obligation to buy at any stage."
+                  : "You review the information and decide whether you want to take it further. There's no obligation at any stage.",
               },
             ].map((item, i) => (
               <li key={item.t} className="flex gap-4">
@@ -59,7 +75,30 @@ export default function ThankYouPage() {
             <p className="eyebrow">While you wait</p>
             <div className="mt-4">
               <CheckList
-                items={[
+                items={
+                  hl
+                    ? [
+                        <>
+                          Read about{" "}
+                          <Link href="/first-home-buyer-house-and-land" className="font-semibold text-ink-900 underline underline-offset-4">
+                            house and land for first home buyers
+                          </Link>
+                        </>,
+                        <>
+                          See how{" "}
+                          <Link href="/construction-loan-stages-explained" className="font-semibold text-ink-900 underline underline-offset-4">
+                            construction loan stages work
+                          </Link>
+                        </>,
+                        <>
+                          Understand{" "}
+                          <Link href="/house-and-land-packages-melbourne" className="font-semibold text-ink-900 underline underline-offset-4">
+                            what a house and land package includes
+                          </Link>
+                        </>,
+                      ]
+                    : [
+
                   <>
                     Read the{" "}
                     <Link href="/guide" className="font-semibold text-ink-900 underline underline-offset-4">
@@ -78,16 +117,16 @@ export default function ThankYouPage() {
                       how the process works
                     </Link>
                   </>,
-                ]}
+                    ]
+                }
               />
             </div>
           </div>
 
           <p className="mt-8 text-xs leading-relaxed text-ink-400">
-            Information provided is general in nature and does not constitute financial, legal or
-            investment advice. Commercial property involves risks and investors should conduct their
-            own due diligence and obtain independent professional advice before making an investment
-            decision.
+            {hl
+              ? "Information provided is general in nature and does not constitute financial, legal or investment advice. Grants, concessions and costs depend on your circumstances and change over time, so check current rules and obtain independent professional advice before making a decision."
+              : "Information provided is general in nature and does not constitute financial, legal or investment advice. Commercial property involves risks and investors should conduct their own due diligence and obtain independent professional advice before making an investment decision."}
           </p>
         </div>
       </div>

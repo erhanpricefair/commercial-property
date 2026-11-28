@@ -1,6 +1,7 @@
 "use client";
 
 import InvestorForm, { type InvestorFormPrefill } from "@/components/InvestorForm";
+import type { Segment } from "@/lib/taxonomy";
 
 /**
  * The registration form, placed on the page a visitor is already reading.
@@ -16,7 +17,9 @@ export default function InlineForm({
   heading = "See what may suit your criteria",
   subheading = "Six quick taps, then your details. About two minutes.",
   tone = "light",
+  segment = "commercial",
 }: {
+  segment?: Segment;
   source: string;
   prefill?: InvestorFormPrefill;
   heading?: string;
@@ -35,7 +38,7 @@ export default function InlineForm({
           {subheading}
         </p>
       </div>
-      <InvestorForm source={source} prefill={prefill} compact />
+      <InvestorForm source={source} prefill={prefill} compact segment={segment} />
     </div>
   );
 }

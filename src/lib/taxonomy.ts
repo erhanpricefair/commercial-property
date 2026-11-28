@@ -23,6 +23,13 @@ export const PROPERTY_TYPES = [
   "storage",
   "small_commercial",
   "open",
+  // House and land segment. Additive: the commercial values above are
+  // persisted and must not change.
+  "house_land",
+  "land_only",
+  "townhouse",
+  "dual_occupancy",
+  "open_residential",
 ] as const;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];
 
@@ -32,6 +39,60 @@ export const PROPERTY_TYPE_OPTIONS: Option<PropertyType>[] = [
   { value: "storage", label: "Storage", hint: "Smaller storage-style commercial space" },
   { value: "small_commercial", label: "Small commercial property", hint: "Lower-entry commercial" },
   { value: "open", label: "Open to options", hint: "Show me what may suit" },
+];
+
+/**
+ * House and land buyers pick from their own list. `open_residential` is the
+ * residential twin of `open`: keeping them separate means "open to options"
+ * on one site can never match stock from the other.
+ */
+export const HOUSE_LAND_TYPE_OPTIONS: Option<PropertyType>[] = [
+  { value: "house_land", label: "House and land package", hint: "Land plus a new home built on it" },
+  { value: "townhouse", label: "New townhouse", hint: "Smaller footprint, often lower entry price" },
+  { value: "dual_occupancy", label: "Dual occupancy", hint: "Two homes on one block" },
+  { value: "land_only", label: "Land only", hint: "Buy the land and build separately" },
+  { value: "open_residential", label: "Open to options", hint: "Show me what may suit" },
+];
+
+/** Every asset type that can be recorded against coverage or stock (admin). */
+export const ALL_ASSET_TYPE_OPTIONS: Option<PropertyType>[] = [
+  ...PROPERTY_TYPE_OPTIONS.filter((o) => o.value !== "open"),
+  ...HOUSE_LAND_TYPE_OPTIONS.filter((o) => o.value !== "open_residential"),
+];
+
+/* ------------------------------------------------------------------ */
+/* Segment + buyer type                                                */
+/* ------------------------------------------------------------------ */
+
+export const SEGMENTS = ["commercial", "house_land"] as const;
+export type Segment = (typeof SEGMENTS)[number];
+
+export const SEGMENT_LABELS: Record<Segment, string> = {
+  commercial: "Commercial",
+  house_land: "House & land",
+};
+
+const RESIDENTIAL_TYPES = new Set<string>([
+  "house_land",
+  "land_only",
+  "townhouse",
+  "dual_occupancy",
+  "open_residential",
+]);
+
+/** The segment a property type belongs to. Drives matching isolation. */
+export function segmentOfType(type: string | null | undefined): Segment {
+  return type && RESIDENTIAL_TYPES.has(type) ? "house_land" : "commercial";
+}
+
+export const BUYER_TYPES = ["first_home_buyer", "upgrader", "investor", "not_sure"] as const;
+export type BuyerType = (typeof BUYER_TYPES)[number];
+
+export const BUYER_TYPE_OPTIONS: Option<BuyerType>[] = [
+  { value: "first_home_buyer", label: "First home buyer", hint: "Buying your first home to live in" },
+  { value: "upgrader", label: "Moving or upgrading", hint: "Buying your next home to live in" },
+  { value: "investor", label: "Investor", hint: "Buying to rent out" },
+  { value: "not_sure", label: "Not sure yet" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -108,6 +169,9 @@ export const PRIORITIES = [
   "capital_growth",
   "diversification",
   "researching",
+  "first_home_support",
+  "land_size",
+  "build_quality",
 ] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
@@ -120,6 +184,17 @@ export const PRIORITY_OPTIONS: Option<Priority>[] = [
   { value: "storage", label: "Storage" },
   { value: "capital_growth", label: "Potential for capital growth" },
   { value: "diversification", label: "Diversification" },
+  { value: "researching", label: "I'm still researching" },
+];
+
+export const HOUSE_LAND_PRIORITY_OPTIONS: Option<Priority>[] = [
+  { value: "first_home_support", label: "Grants and concessions" },
+  { value: "entry_price", label: "Total price" },
+  { value: "location", label: "Location" },
+  { value: "land_size", label: "Land size" },
+  { value: "build_quality", label: "Quality of the build" },
+  { value: "rental_income", label: "Rental income" },
+  { value: "capital_growth", label: "Potential for capital growth" },
   { value: "researching", label: "I'm still researching" },
 ];
 
@@ -261,7 +336,8 @@ function toLabelMap<T extends string>(options: Option<T>[]): Record<string, stri
 }
 
 export const LABELS: Record<string, Record<string, string>> = {
-  propertyType: toLabelMap(PROPERTY_TYPE_OPTIONS),
+  propertyType: toLabelMap([...PROPERTY_TYPE_OPTIONS, ...HOUSE_LAND_TYPE_OPTIONS]),
+  buyerType: toLabelMap(BUYER_TYPE_OPTIONS),
   budget: toLabelMap(BUDGET_OPTIONS),
   location: toLabelMap(LOCATION_OPTIONS),
   priority: toLabelMap(PRIORITY_OPTIONS),

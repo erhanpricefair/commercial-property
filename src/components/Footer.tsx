@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { DISCLAIMER_FULL, SITE } from "@/lib/site";
+import { DISCLAIMER_FULL, SEGMENT, SITE } from "@/lib/site";
 
-const COLUMNS = [
+const COMMERCIAL_COLUMNS = [
   {
     heading: "Investors",
     links: [
@@ -34,6 +34,34 @@ const COLUMNS = [
   },
 ];
 
+const HOUSE_LAND_COLUMNS = [
+  {
+    heading: "Buyers",
+    links: [
+      { href: "/register", label: "Register your interest" },
+      { href: "/house-and-land#how-it-works", label: "How It Works" },
+      { href: "/first-home-buyer-house-and-land", label: "First Home Buyers" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    heading: "Guides",
+    links: [
+      { href: "/house-and-land-packages-melbourne", label: "House and Land Packages" },
+      { href: "/house-and-land-packages-500k-to-750k", label: "$500,000 – $750,000" },
+      { href: "/house-and-land-vs-established-home", label: "vs Established Home" },
+      { href: "/construction-loan-stages-explained", label: "Construction Loan Stages" },
+    ],
+  },
+];
+
+const COLUMNS = SEGMENT === "house_land" ? HOUSE_LAND_COLUMNS : COMMERCIAL_COLUMNS;
+
+const BLURB =
+  SEGMENT === "house_land"
+    ? "Helping buyers find new house and land options that match their budget, area and timing."
+    : "Helping investors identify commercial property opportunities that match their budget, location and investment objectives.";
+
 export default function Footer() {
   return (
     <footer className="mt-section border-t border-ink-100 bg-canvas-sunken">
@@ -42,8 +70,7 @@ export default function Footer() {
           <div>
             <p className="text-base font-semibold tracking-tight text-ink-900">{SITE.name}</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-500">
-              Helping investors identify commercial property opportunities that match their budget,
-              location and investment objectives.
+              {BLURB}
             </p>
             <p className="mt-4 text-sm text-ink-500">{SITE.region}</p>
             {SITE.email && (

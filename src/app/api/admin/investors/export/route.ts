@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
     propertyType: params.get("propertyType") ?? undefined,
     budget: params.get("budget") ?? undefined,
     locationScope: params.get("locationScope") ?? undefined,
+    segment: params.get("segment") ?? undefined,
     search: params.get("q") ?? undefined,
     from: params.get("from") ?? undefined,
     to: params.get("to") ?? undefined,
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
 
   const headers = [
     "id", "first_name", "last_name", "email", "mobile", "preferred_contact",
-    "property_type", "budget", "location", "suburb", "finance_status", "timeframe",
+    "segment", "buyer_type", "property_type", "budget", "location", "suburb", "finance_status", "timeframe",
     "lead_score", "classification", "status", "match_count", "source",
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
     "click_id", "referrer",
@@ -59,6 +60,8 @@ export async function GET(request: NextRequest) {
         row.email,
         row.mobile,
         labelFor("contactMethod", row.contact_method),
+        row.segment,
+        row.buyer_type ? labelFor("buyerType", row.buyer_type) : "",
         labelFor("propertyType", row.property_type),
         labelFor("budget", row.budget),
         labelFor("location", row.location_scope),

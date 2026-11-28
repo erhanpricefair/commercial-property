@@ -417,6 +417,10 @@ function addMissingColumns(db: Database.Database): void {
     { table: "investors", column: "utm_term", definition: "TEXT" },
     { table: "investors", column: "click_id", definition: "TEXT" },
     { table: "investors", column: "referrer", definition: "TEXT" },
+    // Which side of the business a lead belongs to. Derived server-side from
+    // the property type, never taken from the client.
+    { table: "investors", column: "segment", definition: "TEXT NOT NULL DEFAULT 'commercial'" },
+    { table: "investors", column: "buyer_type", definition: "TEXT" },
   ];
 
   for (const { table, column, definition } of additions) {

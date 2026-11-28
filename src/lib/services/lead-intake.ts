@@ -6,7 +6,7 @@ import { queueRegistrationSequence, baseMergeVars } from "../email";
 import { dispatchLeadEvent } from "../integrations";
 import { notifyOwnerOfHotLead } from "../alerts";
 import { promotePartial } from "../repositories/funnel";
-import { labelFor, type LeadClassification } from "../taxonomy";
+import { labelFor, segmentOfType, type LeadClassification } from "../taxonomy";
 import type { LeadInput } from "../validation";
 
 /**
@@ -51,6 +51,8 @@ export function registerInvestor(input: LeadInput): IntakeResult {
     landingPage: input.landingPage ?? null,
     utmCampaign: input.utmCampaign || null,
     utmContent: input.utmContent || null,
+    segment: segmentOfType(input.propertyType),
+    buyerType: input.buyerType ?? null,
     propertyType: input.propertyType,
     budget: input.budget,
     locationScope: input.locationScope,
@@ -81,7 +83,7 @@ export function registerInvestor(input: LeadInput): IntakeResult {
   };
 
   try {
-    queueRegistrationSequence(investorId, mergeVars);
+    queueRegistrationSequence(investorId, mergeVars, segmentOfType(input.propertyType));
   } catch {
     // A template problem must not lose the registration.
   }
@@ -109,6 +111,8 @@ export function registerInvestor(input: LeadInput): IntakeResult {
       consentMarketing: Boolean(input.consentMarketing),
     },
     criteria: {
+      segment: segmentOfType(input.propertyType),
+      buyerType: input.buyerType ?? null,
       propertyType: input.propertyType,
       budget: input.budget,
       locationScope: input.locationScope,

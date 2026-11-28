@@ -46,6 +46,11 @@ const PROPERTY_TYPE_POINTS: Record<PropertyType, number> = {
   storage: 16,
   small_commercial: 16,
   open: 7,
+  house_land: 16,
+  land_only: 16,
+  townhouse: 16,
+  dual_occupancy: 16,
+  open_residential: 7,
 };
 
 const FINANCE_POINTS: Record<FinanceStatus, number> = {
@@ -84,6 +89,9 @@ const STRONG_INTENT: Priority[] = [
   "diversification",
   "entry_price",
   "location",
+  "first_home_support",
+  "land_size",
+  "build_quality",
 ];
 
 export type ScoringInput = {

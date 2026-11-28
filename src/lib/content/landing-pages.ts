@@ -1,4 +1,5 @@
-import type { Budget, LocationScope, PropertyType } from "../taxonomy";
+import type { Budget, BuyerType, LocationScope, PropertyType, Segment } from "../taxonomy";
+import { HOUSE_LAND_PAGES } from "./house-land";
 /**
  * SEO landing pages — one entry per intent-targeted URL.
  *
@@ -20,7 +21,14 @@ export type LandingPage = {
    * reading about warehouse investment should not be asked, on that page,
    * what asset type they are interested in.
    */
-  prefill?: { propertyType?: PropertyType; budget?: Budget; locationScope?: LocationScope };
+  prefill?: {
+    buyerType?: BuyerType;
+    propertyType?: PropertyType;
+    budget?: Budget;
+    locationScope?: LocationScope;
+  };
+  /** Which business this page belongs to. Defaults to commercial. */
+  segment?: Segment;
   art: "warehouse" | "industrial" | "storage" | "commercial" | "streetscape";
   eyebrow: string;
   h1: string;
@@ -33,7 +41,7 @@ export type LandingPage = {
   related: string[];
 };
 
-export const LANDING_PAGES: LandingPage[] = [
+const COMMERCIAL_PAGES: LandingPage[] = [
   {
     slug: "commercial-property-investment-melbourne",
     prefill: { locationScope: "melbourne" },
@@ -535,6 +543,8 @@ export const LANDING_PAGES: LandingPage[] = [
     related: ["/commercial-property-investment-melbourne", "/warehouse-investment-melbourne", "/small-commercial-property-investment"],
   },
 ];
+
+export const LANDING_PAGES: LandingPage[] = [...COMMERCIAL_PAGES, ...HOUSE_LAND_PAGES];
 
 export function getLandingPage(slug: string): LandingPage | undefined {
   return LANDING_PAGES.find((p) => p.slug === slug);

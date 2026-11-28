@@ -4,13 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BUDGET_OPTIONS,
+  BUYER_TYPE_OPTIONS,
   CONTACT_METHOD_OPTIONS,
   FINANCE_OPTIONS,
+  HOUSE_LAND_PRIORITY_OPTIONS,
+  HOUSE_LAND_TYPE_OPTIONS,
   LOCATION_OPTIONS,
   PRIORITY_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   TIMEFRAME_OPTIONS,
   type Budget,
+  type BuyerType,
+  type Segment,
   type ContactMethod,
   type FinanceStatus,
   type LocationScope,
@@ -30,6 +35,7 @@ import { attributionPayload, captureAttribution } from "@/lib/attribution";
  */
 
 type FormState = {
+  buyerType: BuyerType | "";
   propertyType: PropertyType | "";
   budget: Budget | "";
   locationScope: LocationScope | "";
@@ -48,6 +54,7 @@ type FormState = {
 };
 
 const INITIAL: FormState = {
+  buyerType: "",
   propertyType: "",
   budget: "",
   locationScope: "",
@@ -65,7 +72,100 @@ const INITIAL: FormState = {
   company: "",
 };
 
-const TOTAL_STEPS = 7;
+type StepKey =
+  | "buyer"
+  | "type"
+  | "budget"
+  | "location"
+  | "priorities"
+  | "finance"
+  | "timeframe"
+  | "contact";
+
+/**
+ * The question order per segment. Everything below is driven from this list,
+ * so adding a question to one segment cannot shift the step numbers of the
+ * other. Commercial is unchanged; house and land opens with who is buying,
+ * because a first home buyer and an investor need different conversations.
+ */
+const STEPS: Record<Segment, StepKey[]> = {
+  commercial: ["type", "budget", "location", "priorities", "finance", "timeframe", "contact"],
+  house_land: ["buyer", "type", "budget", "location", "priorities", "finance", "timeframe", "contact"],
+};
+
+type Copy = {
+  titles: Record<StepKey, string>;
+  hints: Record<StepKey, string>;
+  submit: string;
+  suburbPlaceholder: string;
+  messagePlaceholder: string;
+  consent: string;
+  disclaimer: string;
+  thankYou: string;
+};
+
+const COPY: Record<Segment, Copy> = {
+  commercial: {
+    titles: {
+      buyer: "",
+      type: "What type of commercial property are you interested in?",
+      budget: "What is your approximate budget?",
+      location: "Where are you looking?",
+      priorities: "What is most important to you?",
+      finance: "Are you currently finance-ready?",
+      timeframe: "How soon are you looking to invest?",
+      contact: "How should we reach you?",
+    },
+    hints: {
+      buyer: "",
+      type: "Choose the closest fit. You can change this later.",
+      budget: "An approximate range is fine — it just helps us filter.",
+      location: "Pick a region, and add a suburb if you have one in mind.",
+      priorities: "Select as many as apply.",
+      finance: "There's no wrong answer here.",
+      timeframe: "This helps us judge what's worth showing you.",
+      contact: "We'll only use these details to discuss opportunities with you.",
+    },
+    submit: "Register for Investor Access",
+    suburbPlaceholder: "e.g. northern suburbs, or a specific suburb",
+    messagePlaceholder: "Anything about your objectives, existing portfolio or constraints.",
+    consent:
+      "Yes, I\u2019d also like to receive general commercial property investment information by email. You can unsubscribe at any time.",
+    disclaimer:
+      "Registering does not create an obligation to purchase. Information provided on this website is general in nature and does not constitute financial, legal or investment advice.",
+    thankYou: "/register/thank-you",
+  },
+  house_land: {
+    titles: {
+      buyer: "Who are you buying for?",
+      type: "What are you looking to buy?",
+      budget: "What is your approximate total budget?",
+      location: "Where are you looking?",
+      priorities: "What matters most to you?",
+      finance: "Where are you with finance?",
+      timeframe: "When are you hoping to buy?",
+      contact: "How should we reach you?",
+    },
+    hints: {
+      buyer: "This helps us talk to you about the right things.",
+      type: "Choose the closest fit. You can change this later.",
+      budget: "Land and build together. An approximate range is fine.",
+      location: "Pick a region, and add a suburb or growth area if you have one in mind.",
+      priorities: "Select as many as apply.",
+      finance: "There's no wrong answer here.",
+      timeframe: "This helps us judge what's worth showing you.",
+      contact: "We'll only use these details to talk to you about your search.",
+    },
+    submit: "Register your interest",
+    suburbPlaceholder: "e.g. Melbourne's west, or a specific suburb",
+    messagePlaceholder: "Anything about your household, the size of home you need, or your timing.",
+    consent:
+      "Yes, I\u2019d also like to receive general house and land information by email. You can unsubscribe at any time.",
+    disclaimer:
+      "Registering does not create an obligation to buy. Information provided on this website is general in nature and does not constitute financial, legal or investment advice. Grants, concessions and costs depend on your circumstances, so check current rules and obtain independent advice.",
+    thankYou: "/register/thank-you?segment=house_land",
+  },
+};
 
 /**
  * A key for this browser's in-progress registration, so repeated background
@@ -103,26 +203,6 @@ function beacon(url: string, payload: unknown): void {
   }
 }
 
-const STEP_TITLES = [
-  "What type of commercial property are you interested in?",
-  "What is your approximate budget?",
-  "Where are you looking?",
-  "What is most important to you?",
-  "Are you currently finance-ready?",
-  "How soon are you looking to invest?",
-  "How should we reach you?",
-];
-
-const STEP_HINTS = [
-  "Choose the closest fit. You can change this later.",
-  "An approximate range is fine — it just helps us filter.",
-  "Pick a region, and add a suburb if you have one in mind.",
-  "Select as many as apply.",
-  "There's no wrong answer here.",
-  "This helps us judge what's worth showing you.",
-  "We'll only use these details to discuss opportunities with you.",
-];
-
 /**
  * `prefill` lets a campaign landing page pre-answer the questions its ad
  * already established. Someone who clicked an ad about warehouses under $500k
@@ -131,22 +211,28 @@ const STEP_HINTS = [
  * the answer by stepping back.
  */
 export type InvestorFormPrefill = Partial<
-  Pick<FormState, "propertyType" | "budget" | "locationScope">
+  Pick<FormState, "buyerType" | "propertyType" | "budget" | "locationScope">
 >;
 
 export default function InvestorForm({
   source,
   prefill,
   compact = false,
+  segment = "commercial",
 }: {
   source?: string;
   prefill?: InvestorFormPrefill;
   compact?: boolean;
+  segment?: Segment;
 }) {
   const router = useRouter();
+  const steps = STEPS[segment];
+  const copy = COPY[segment];
+  const TOTAL_STEPS = steps.length;
   // Skip past any question the ad already answered.
-  const firstUnanswered = firstUnansweredStep(prefill);
+  const firstUnanswered = firstUnansweredStep(steps, prefill);
   const [step, setStep] = useState(firstUnanswered);
+  const current = steps[step];
   const [form, setForm] = useState<FormState>({ ...INITIAL, ...prefill });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -212,7 +298,7 @@ export default function InvestorForm({
       }
       return next;
     });
-  }, [source]);
+  }, [source, TOTAL_STEPS]);
 
   const goBack = useCallback(() => setStep((s) => Math.max(0, s - 1)), []);
 
@@ -307,6 +393,8 @@ export default function InvestorForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...form,
+            // The server rejects an empty string; absent means "not asked".
+            buyerType: form.buyerType || undefined,
             ...attributionPayload(source ?? "website"),
             sessionKey: getSessionKey(),
           }),
@@ -324,7 +412,7 @@ export default function InvestorForm({
           if (data.errors) {
             setErrors(data.errors);
             // Send the visitor back to the first step that has a problem.
-            const firstBadStep = stepForField(Object.keys(data.errors)[0]);
+            const firstBadStep = stepForField(steps, Object.keys(data.errors)[0]);
             if (firstBadStep !== null) setStep(firstBadStep);
           }
           setSubmitError(data.error ?? "We couldn't submit that. Please check your details and try again.");
@@ -350,33 +438,35 @@ export default function InvestorForm({
           lead_quality: data.leadCategory,
         });
 
-        router.push("/register/thank-you");
+        router.push(copy.thankYou);
       } catch {
         setSubmitError("We couldn't reach the server. Please check your connection and try again.");
         setSubmitting(false);
       }
     },
-    [form, router, source, submitting, validateFinalStep],
+    [form, router, source, submitting, validateFinalStep, steps, copy, TOTAL_STEPS],
   );
 
   const canContinue = useMemo(() => {
-    switch (step) {
-      case 0:
+    switch (current) {
+      case "buyer":
+        return Boolean(form.buyerType);
+      case "type":
         return Boolean(form.propertyType);
-      case 1:
+      case "budget":
         return Boolean(form.budget);
-      case 2:
+      case "location":
         return Boolean(form.locationScope);
-      case 3:
+      case "priorities":
         return form.priorities.length > 0;
-      case 4:
+      case "finance":
         return Boolean(form.financeStatus);
-      case 5:
+      case "timeframe":
         return Boolean(form.timeframe);
       default:
         return true;
     }
-  }, [form, step]);
+  }, [form, current]);
 
   const progress = ((step + 1) / TOTAL_STEPS) * 100;
 
@@ -415,13 +505,24 @@ export default function InvestorForm({
           tabIndex={-1}
           className="font-display text-display-sm text-ink-900 focus:outline-none"
         >
-          {STEP_TITLES[step]}
+          {copy.titles[current]}
         </h2>
-        <p className="mt-2 text-sm text-ink-500">{STEP_HINTS[step]}</p>
+        <p className="mt-2 text-sm text-ink-500">{copy.hints[current]}</p>
 
         <div className="mt-7 space-y-3">
-          {step === 0 &&
-            PROPERTY_TYPE_OPTIONS.map((option) => (
+          {current === "buyer" &&
+            BUYER_TYPE_OPTIONS.map((option) => (
+              <ChoiceButton
+                key={option.value}
+                selected={form.buyerType === option.value}
+                label={option.label}
+                hint={option.hint}
+                onClick={() => selectAndAdvance("buyerType", option.value)}
+              />
+            ))}
+
+          {current === "type" &&
+            (segment === "house_land" ? HOUSE_LAND_TYPE_OPTIONS : PROPERTY_TYPE_OPTIONS).map((option) => (
               <ChoiceButton
                 key={option.value}
                 selected={form.propertyType === option.value}
@@ -431,7 +532,7 @@ export default function InvestorForm({
               />
             ))}
 
-          {step === 1 &&
+          {current === "budget" &&
             BUDGET_OPTIONS.map((option) => (
               <ChoiceButton
                 key={option.value}
@@ -441,7 +542,7 @@ export default function InvestorForm({
               />
             ))}
 
-          {step === 2 && (
+          {current === "location" && (
             <>
               {LOCATION_OPTIONS.map((option) => (
                 <ChoiceButton
@@ -464,7 +565,7 @@ export default function InvestorForm({
                   type="text"
                   autoComplete="address-level2"
                   className="field-input"
-                  placeholder="e.g. northern suburbs, or a specific suburb"
+                  placeholder={copy.suburbPlaceholder}
                   value={form.locationFree}
                   onChange={(e) => set("locationFree", e.target.value)}
                   onFocus={markStarted}
@@ -473,9 +574,9 @@ export default function InvestorForm({
             </>
           )}
 
-          {step === 3 && (
+          {current === "priorities" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              {PRIORITY_OPTIONS.map((option) => (
+              {(segment === "house_land" ? HOUSE_LAND_PRIORITY_OPTIONS : PRIORITY_OPTIONS).map((option) => (
                 <ChoiceButton
                   key={option.value}
                   selected={form.priorities.includes(option.value)}
@@ -487,7 +588,7 @@ export default function InvestorForm({
             </div>
           )}
 
-          {step === 4 &&
+          {current === "finance" &&
             FINANCE_OPTIONS.map((option) => (
               <ChoiceButton
                 key={option.value}
@@ -497,7 +598,7 @@ export default function InvestorForm({
               />
             ))}
 
-          {step === 5 &&
+          {current === "timeframe" &&
             TIMEFRAME_OPTIONS.map((option) => (
               <ChoiceButton
                 key={option.value}
@@ -507,8 +608,9 @@ export default function InvestorForm({
               />
             ))}
 
-          {step === 6 && (
+          {current === "contact" && (
             <ContactStep
+              copy={copy}
               form={form}
               set={set}
               errors={errors}
@@ -517,7 +619,7 @@ export default function InvestorForm({
             />
           )}
 
-          {errors.priorities && step === 3 && <p className="field-error">{errors.priorities}</p>}
+          {errors.priorities && current === "priorities" && <p className="field-error">{errors.priorities}</p>}
         </div>
 
         {submitError && (
@@ -553,15 +655,12 @@ export default function InvestorForm({
             </button>
           ) : (
             <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
-              {submitting ? "Submitting…" : "Register for Investor Access"}
+              {submitting ? "Submitting…" : copy.submit}
             </button>
           )}
         </div>
 
-        <p className="mt-6 text-xs leading-relaxed text-ink-400">
-          Registering does not create an obligation to purchase. Information provided on this website
-          is general in nature and does not constitute financial, legal or investment advice.
-        </p>
+        <p className="mt-6 text-xs leading-relaxed text-ink-400">{copy.disclaimer}</p>
       </div>
     </form>
   );
@@ -612,12 +711,14 @@ function ChoiceButton({
 }
 
 function ContactStep({
+  copy,
   form,
   set,
   errors,
   markStarted,
   onEmailEntered,
 }: {
+  copy: Copy;
   form: FormState;
   set: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
   errors: Record<string, string>;
@@ -736,7 +837,7 @@ function ContactStep({
           name="message"
           rows={3}
           className="field-input resize-y"
-          placeholder="Anything about your objectives, existing portfolio or constraints."
+          placeholder={copy.messagePlaceholder}
           value={form.message}
           onChange={(e) => set("message", e.target.value)}
         />
@@ -749,10 +850,7 @@ function ContactStep({
           checked={form.consentMarketing}
           onChange={(e) => set("consentMarketing", e.target.checked)}
         />
-        <span className="text-sm leading-relaxed text-ink-600">
-          Yes, I&rsquo;d also like to receive general commercial property investment information by
-          email. You can unsubscribe at any time.
-        </span>
+        <span className="text-sm leading-relaxed text-ink-600">{copy.consent}</span>
       </label>
 
       {/* Honeypot — hidden from people, irresistible to bots. */}
@@ -774,32 +872,45 @@ function ContactStep({
 
 /**
  * Where the form should open. A campaign that prefills property type and
- * budget drops the visitor straight onto question three.
+ * budget drops the visitor straight onto the first question it did not answer.
  */
-function firstUnansweredStep(prefill?: InvestorFormPrefill): number {
+function firstUnansweredStep(steps: StepKey[], prefill?: InvestorFormPrefill): number {
   if (!prefill) return 0;
-  if (!prefill.propertyType) return 0;
-  if (!prefill.budget) return 1;
-  if (!prefill.locationScope) return 2;
-  return 3;
+  const answered: Partial<Record<StepKey, boolean>> = {
+    buyer: Boolean(prefill.buyerType),
+    type: Boolean(prefill.propertyType),
+    budget: Boolean(prefill.budget),
+    location: Boolean(prefill.locationScope),
+  };
+  for (let i = 0; i < steps.length; i += 1) {
+    const answeredHere = answered[steps[i]];
+    // Only the leading questions can be prefilled. The first one that is not
+    // answered is where the visitor starts.
+    if (answeredHere === undefined || answeredHere === false) return i;
+  }
+  return 0;
 }
 
 /** Maps a server-side field error back to the step that owns it. */
-function stepForField(field: string): number | null {
-  const map: Record<string, number> = {
-    propertyType: 0,
-    budget: 1,
-    locationScope: 2,
-    locationFree: 2,
-    priorities: 3,
-    financeStatus: 4,
-    timeframe: 5,
-    firstName: 6,
-    lastName: 6,
-    email: 6,
-    mobile: 6,
-    contactMethod: 6,
-    message: 6,
+function stepForField(steps: StepKey[], field: string): number | null {
+  const owner: Record<string, StepKey> = {
+    buyerType: "buyer",
+    propertyType: "type",
+    budget: "budget",
+    locationScope: "location",
+    locationFree: "location",
+    priorities: "priorities",
+    financeStatus: "finance",
+    timeframe: "timeframe",
+    firstName: "contact",
+    lastName: "contact",
+    email: "contact",
+    mobile: "contact",
+    contactMethod: "contact",
+    message: "contact",
   };
-  return map[field] ?? null;
+  const key = owner[field];
+  if (!key) return null;
+  const index = steps.indexOf(key);
+  return index === -1 ? null : index;
 }

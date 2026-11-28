@@ -123,7 +123,12 @@ export default function CampaignPage({ campaign }: { campaign: Campaign }) {
                 <h2 className="font-display text-display-sm text-ink-900">{campaign.formHeading}</h2>
                 <p className="mt-1 text-sm text-ink-500">{campaign.formSubheading}</p>
               </div>
-              <InvestorForm source={`campaign:${campaign.slug}`} prefill={campaign.prefill} compact />
+              <InvestorForm
+                source={`campaign:${campaign.slug}`}
+                prefill={campaign.prefill}
+                compact
+                segment={campaign.segment ?? "commercial"}
+              />
             </div>
           </div>
         </div>
@@ -219,14 +224,10 @@ export default function CampaignPage({ campaign }: { campaign: Campaign }) {
       <footer className="border-t border-ink-100 bg-canvas py-10">
         <div className="container-page">
           <p className="mx-auto max-w-3xl text-xs leading-relaxed text-ink-500">
-            <strong className="font-semibold text-ink-700">Important:</strong> Information provided
-            on this page is general in nature and does not constitute financial, legal or investment
-            advice. It does not take into account your objectives, financial situation or needs.
-            Commercial property involves risks, including vacancy, tenant default, changes in market
-            conditions and changes in value. Investors should conduct their own due diligence and
-            obtain independent professional advice before making an investment decision. No
-            representation is made that any particular outcome, rental income, yield or capital
-            growth will be achieved. Registering does not create an obligation to purchase.
+            <strong className="font-semibold text-ink-700">Important:</strong>{" "}
+            {campaign.segment === "house_land"
+              ? "Information provided on this page is general in nature and does not constitute financial, legal or investment advice. It does not take into account your objectives, financial situation or needs. Buying a home involves risks, including changes in market conditions, changes in value, construction delays and changes in interest rates. Grants, concessions and costs depend on your circumstances and change over time, so check current rules and obtain independent professional advice before making a decision. No representation is made that any particular outcome, rental income or capital growth will be achieved. Registering does not create an obligation to buy."
+              : "Information provided on this page is general in nature and does not constitute financial, legal or investment advice. It does not take into account your objectives, financial situation or needs. Commercial property involves risks, including vacancy, tenant default, changes in market conditions and changes in value. Investors should conduct their own due diligence and obtain independent professional advice before making an investment decision. No representation is made that any particular outcome, rental income, yield or capital growth will be achieved. Registering does not create an obligation to purchase."}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-ink-400">
             <p>

@@ -1,7 +1,7 @@
 import "server-only";
 import { getDb } from "../db";
 import { scoreLead, followUpWindowDays, type ScoringInput } from "../scoring";
-import type { LeadClassification, LeadStatus } from "../taxonomy";
+import { segmentOfType, type LeadClassification, type LeadStatus } from "../taxonomy";
 import type { LeadInput } from "../validation";
 
 export type InvestorRow = {
@@ -26,6 +26,8 @@ export type InvestorRow = {
   utm_term: string | null;
   click_id: string | null;
   referrer: string | null;
+  segment: string;
+  buyer_type: string | null;
   created_at: string;
   updated_at: string;
   last_contact_at: string | null;
@@ -80,8 +82,8 @@ export function createInvestor(input: LeadInput): {
            (first_name, last_name, email, mobile, contact_method, notes_from_lead,
             lead_score, classification, status, source, source_detail, landing_page,
             utm_source, utm_medium, utm_campaign, utm_content, utm_term, click_id, referrer,
-            consent_marketing, next_followup_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`,
+            consent_marketing, segment, buyer_type, next_followup_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`,
       )
       .run(
         input.firstName,
@@ -103,6 +105,9 @@ export function createInvestor(input: LeadInput): {
         input.clickId || null,
         input.referrer || null,
         input.consentMarketing ? 1 : 0,
+        segmentOfType(input.propertyType),
+        // A buyer type only means something on the house and land side.
+        segmentOfType(input.propertyType) === "house_land" ? (input.buyerType ?? null) : null,
         `+${followUpDays} days`,
       );
 
@@ -154,6 +159,8 @@ export type InvestorFilters = {
   propertyType?: string;
   budget?: string;
   locationScope?: string;
+  /** commercial | house_land */
+  segment?: string;
   search?: string;
   campaign?: string;
   utmSource?: string;
@@ -194,6 +201,10 @@ export function listInvestors(filters: InvestorFilters = {}): {
   if (filters.propertyType) {
     where.push("p.property_type = ?");
     params.push(filters.propertyType);
+  }
+  if (filters.segment) {
+    where.push("i.segment = ?");
+    params.push(filters.segment);
   }
   if (filters.budget) {
     where.push("p.budget = ?");

@@ -11,7 +11,7 @@ import {
   AU_STATES,
   AVAILABILITY_LABELS,
   AVAILABILITY_STATUSES,
-  PROPERTY_TYPE_OPTIONS,
+  ALL_ASSET_TYPE_OPTIONS,
   labelFor,
 } from "@/lib/taxonomy";
 import { recomputeAllMatchesAction } from "./actions";
@@ -78,7 +78,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
             />
           </div>
           <FilterSelect name="propertyType" label="Type" value={get("propertyType")}
-            options={PROPERTY_TYPE_OPTIONS.filter((p) => p.value !== "open")} />
+            options={ALL_ASSET_TYPE_OPTIONS} />
           <FilterSelect name="state" label="State" value={get("state")}
             options={AU_STATES.map((s) => ({ value: s, label: s }))} />
           <FilterSelect name="availability" label="Availability" value={get("availability")}

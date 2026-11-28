@@ -113,6 +113,32 @@ on carries the form itself (`InlineForm`), not a link to it — a link to
   completed stock pays in weeks, off-the-plan pays on completion. Two equal
   commissions are not equally useful.
 
+## Two businesses, one engine
+
+The platform serves commercial investors and house and land buyers. The
+difference is a `segment` (`commercial` | `house_land`), never a fork of the
+code.
+
+- A lead's segment is **derived from its property type** (`segmentOfType` in
+  taxonomy) and stored on `investors.segment`. Never take it from the client.
+- **Matching is gated by segment** in `scoreMatch` and `scoreCoverage`. Type is
+  only one component of a score, so without the gate a house and land buyer
+  clears the threshold on budget and location and is matched to a warehouse.
+  `tests/house-land.test.ts` asserts the two never cross-match. Keep it that way.
+- `open` (commercial) and `open_residential` are different values on purpose.
+- `NEXT_PUBLIC_SITE_SEGMENT=house_land` makes a deployment the house and land
+  site: homepage, nav, footer, sitemap and titles follow it, and the commercial
+  pages answer 404 (middleware for static pages, route filters for landing pages
+  and campaigns). Unset means the commercial site. The value is inlined at build
+  time, so each deployment is its own build.
+- House and land email copy is separate (`house_land_*` templates) so a first
+  home buyer never receives commercial copy.
+- Grants and concessions are described, never quantified. The figures and
+  eligibility change, and a stale number on a page is worse than none.
+- The house and land welcome email says a builder may pay a fee. That is a
+  disclosure, not marketing: do not remove it. Confirm it matches the real
+  arrangement before launch.
+
 ## Conventions
 
 - Public copy uses "may", "can", "depending on the property", "investors should

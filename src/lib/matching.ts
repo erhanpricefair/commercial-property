@@ -2,6 +2,7 @@ import {
   BUDGET_RANGES,
   regionIsMetro,
   regionLabel,
+  segmentOfType,
   type Budget,
   type LocationScope,
   type PropertyType,
@@ -63,6 +64,13 @@ const TYPE_COMPATIBILITY: Record<PropertyType, string[]> = {
   storage: ["storage", "small_commercial"],
   small_commercial: ["small_commercial", "storage", "warehouse"],
   open: ["warehouse", "industrial", "storage", "small_commercial"],
+  // Residential segment. Kept disjoint from the commercial lists above so a
+  // buyer on one site is never matched to stock from the other.
+  house_land: ["house_land", "townhouse"],
+  townhouse: ["townhouse", "house_land"],
+  dual_occupancy: ["dual_occupancy", "house_land"],
+  land_only: ["land_only", "house_land"],
+  open_residential: ["house_land", "townhouse", "dual_occupancy", "land_only"],
 };
 
 const AVAILABLE_STATES = new Set(["available", "on_hold"]);
@@ -86,6 +94,13 @@ export function matchOpportunities(
 }
 
 export function scoreMatch(criteria: MatchCriteria, opp: MatchableOpportunity): MatchResult {
+  // Hard gate. Type is only one component of the score, so without this a
+  // house and land buyer could clear the threshold on budget and location
+  // alone and be matched to a warehouse.
+  if (segmentOfType(criteria.propertyType) !== segmentOfType(opp.property_type)) {
+    return { opportunityId: opp.id, score: 0, reasons: [] };
+  }
+
   const reasons: string[] = [];
   let score = 0;
 
@@ -95,7 +110,7 @@ export function scoreMatch(criteria: MatchCriteria, opp: MatchableOpportunity): 
     score += 40;
     reasons.push("Property type is an exact match");
   } else if (compatible.includes(opp.property_type)) {
-    score += criteria.propertyType === "open" ? 30 : 26;
+    score += criteria.propertyType === "open" || criteria.propertyType === "open_residential" ? 30 : 26;
     reasons.push("Property type is a related asset class");
   }
 
@@ -267,6 +282,11 @@ export function matchCoverage(
 }
 
 export function scoreCoverage(criteria: MatchCriteria, area: CoverageArea): CoverageMatch {
+  // Same hard gate as scoreMatch: the two businesses never cross-match.
+  if (segmentOfType(criteria.propertyType) !== segmentOfType(area.property_type)) {
+    return { coverageId: area.id, score: 0, reasons: [] };
+  }
+
   const reasons: string[] = [];
   let score = 0;
 
@@ -276,7 +296,7 @@ export function scoreCoverage(criteria: MatchCriteria, area: CoverageArea): Cove
     score += 40;
     reasons.push("We cover this property type");
   } else if (compatible.includes(area.property_type)) {
-    score += criteria.propertyType === "open" ? 32 : 26;
+    score += criteria.propertyType === "open" || criteria.propertyType === "open_residential" ? 32 : 26;
     reasons.push("We cover a related asset class");
   }
 

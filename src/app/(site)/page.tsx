@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Section, SectionHeading, CheckList, Disclaimer } from "@/components/ui";
 import CtaLink from "@/components/CtaLink";
 import InlineForm from "@/components/InlineForm";
+import HouseLandHome from "@/components/HouseLandHome";
+import { SEGMENT, SEGMENT_COPY } from "@/lib/site";
 import {
   BlueprintPattern,
   CommercialArt,
@@ -12,12 +14,13 @@ import {
   WarehouseArt,
 } from "@/components/Imagery";
 
-export const metadata: Metadata = {
-  title: "Commercial Property Investment Opportunities Melbourne | Investor Access",
-  description:
-    "Explore selected commercial property investment opportunities across Melbourne. Register your criteria and receive opportunities that may suit your budget and investment strategy.",
-  alternates: { canonical: "/" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: SEGMENT_COPY.defaultTitle,
+    description: SEGMENT_COPY.metaDescription,
+    alternates: { canonical: "/" },
+  };
+}
 
 const CATEGORIES = [
   {
@@ -66,6 +69,9 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  // The house and land deployment serves its own homepage at `/`.
+  if (SEGMENT === "house_land") return <HouseLandHome />;
+
   return (
     <>
       {/* ---------------- 1. HERO ---------------- */}

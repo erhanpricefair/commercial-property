@@ -1,4 +1,4 @@
-import type { Budget, LocationScope, PropertyType } from "../taxonomy";
+import type { Budget, BuyerType, LocationScope, PropertyType, Segment } from "../taxonomy";
 
 /**
  * Paid-social campaign landing pages.
@@ -37,14 +37,21 @@ export type Campaign = {
   formHeading: string;
   formSubheading: string;
   /** Pre-answers the questions the ad established. */
-  prefill?: { propertyType?: PropertyType; budget?: Budget; locationScope?: LocationScope };
+  prefill?: {
+    buyerType?: BuyerType;
+    propertyType?: PropertyType;
+    budget?: Budget;
+    locationScope?: LocationScope;
+  };
+  /** Which business this campaign belongs to. Defaults to commercial. */
+  segment?: Segment;
   metaTitle: string;
   metaDescription: string;
   /** Suggested ad copy, so the page and the creative stay in sync. */
   adCopy: { primaryText: string; headline: string; description: string };
 };
 
-export const CAMPAIGNS: Campaign[] = [
+const COMMERCIAL_CAMPAIGNS: Campaign[] = [
   {
     slug: "warehouse-melbourne",
     name: "Warehouse — Melbourne",
@@ -221,6 +228,102 @@ export const CAMPAIGNS: Campaign[] = [
     },
   },
 ];
+
+/**
+ * House and land ad pages. Same compliance as the rest: nothing names a
+ * builder, estate or address, nothing promises a price or an outcome, and
+ * grants are described, never quantified.
+ */
+const HOUSE_LAND_CAMPAIGNS: Campaign[] = [
+  {
+    slug: "first-home-buyer-melbourne",
+    segment: "house_land",
+    name: "House & land — first home buyers — Melbourne",
+    art: "streetscape",
+    eyebrow: "First home buyers · Melbourne",
+    h1: "Thinking of building your first home? See what may suit your budget",
+    subhead:
+      "Tell us your budget, the area and your timing. We'll let you know when a house and land option comes up that appears to fit.",
+    proofPoints: ["Melbourne & regional Victoria", "Two-minute registration", "No obligation to buy"],
+    whatYouGet: [
+      "Options filtered to your budget and area, not a mailing list",
+      "A straight answer on what your budget may reach",
+      "A plain-English explanation of how building works, and what to check",
+      "Your details kept private, and withdrawable at any time",
+    ],
+    objections: [
+      {
+        q: "Am I committing to anything?",
+        a: "No. You're telling us what you're looking for so we can see whether anything currently available is relevant. There's no obligation to buy, inspect or proceed.",
+      },
+      {
+        q: "Why isn't there a list of homes on this page?",
+        a: "We don't publish listings. We talk through options directly with people whose budget, area and timing appear to fit, which is why the first step is telling us yours.",
+      },
+      {
+        q: "Will I get a first home buyer grant?",
+        a: "That depends on your circumstances, the price and the rules at the time, and we can't assess it. We'll point you to where to check, and a broker can look at your situation.",
+      },
+    ],
+    formHeading: "See what may suit your budget",
+    formSubheading: "A few quick taps, then your details. About two minutes.",
+    prefill: { propertyType: "house_land", buyerType: "first_home_buyer", locationScope: "melbourne" },
+    metaTitle: "First Home Buyer House and Land | Register Your Interest",
+    metaDescription:
+      "Tell us your budget, area and timing and we'll identify house and land options that may suit. No obligation to buy.",
+    adCopy: {
+      primaryText:
+        "Thinking about building your first home but not sure what your budget reaches? Tell us your budget, area and timing and we'll let you know when a house and land option comes up that appears to fit. No obligation to buy.",
+      headline: "House and land for first home buyers",
+      description: "Register your interest in two minutes",
+    },
+  },
+  {
+    slug: "house-and-land-500k-750k",
+    segment: "house_land",
+    name: "House & land — $500k–$750k",
+    art: "streetscape",
+    eyebrow: "$500,000 – $750,000",
+    h1: "House and land with a budget of $500,000 to $750,000? See what may suit",
+    subhead:
+      "What that budget reaches depends on the area and the home. Tell us yours and we'll let you know what appears realistic, and what's currently available.",
+    proofPoints: ["Melbourne & regional Victoria", "Two-minute registration", "No obligation to buy"],
+    whatYouGet: [
+      "An honest view of what your budget may reach, by area",
+      "Options filtered to your price range and preferred area",
+      "A list of what to ask about inclusions before you compare packages",
+      "A straight answer when nothing suitable is available",
+    ],
+    objections: [
+      {
+        q: "Is the advertised price the full cost?",
+        a: "Not always. A base price may leave out site costs, landscaping, fencing and other items. We'll tell you what to ask for in writing so you can compare properly.",
+      },
+      {
+        q: "Am I committing to anything?",
+        a: "No. There's no obligation to buy, inspect or proceed, and you can withdraw your details at any time.",
+      },
+      {
+        q: "Do you charge me for this?",
+        a: "No. If a builder or developer pays us a fee when someone buys through us, we'll tell you before you decide.",
+      },
+    ],
+    formHeading: "See what may suit your budget",
+    formSubheading: "A few quick taps, then your details. About two minutes.",
+    prefill: { propertyType: "house_land", budget: "500k_750k" },
+    metaTitle: "House and Land $500,000 to $750,000 | Register Your Interest",
+    metaDescription:
+      "Register your budget and preferred area and we'll identify house and land options that may suit. No obligation to buy.",
+    adCopy: {
+      primaryText:
+        "Not sure what a $500k to $750k budget reaches in house and land? Tell us your area and timing and we'll let you know what appears realistic and what's available. No obligation to buy.",
+      headline: "House and land, $500k to $750k",
+      description: "Register your interest in two minutes",
+    },
+  },
+];
+
+export const CAMPAIGNS: Campaign[] = [...COMMERCIAL_CAMPAIGNS, ...HOUSE_LAND_CAMPAIGNS];
 
 export function getCampaign(slug: string): Campaign | undefined {
   return CAMPAIGNS.find((c) => c.slug === slug);

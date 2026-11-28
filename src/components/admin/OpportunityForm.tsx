@@ -4,7 +4,7 @@ import {
   AVAILABILITY_LABELS,
   COMPLETION_STATUSES,
   COMPLETION_LABELS,
-  PROPERTY_TYPE_OPTIONS,
+  ALL_ASSET_TYPE_OPTIONS,
 } from "@/lib/taxonomy";
 import type { OpportunityRow } from "@/lib/repositories/opportunities";
 
@@ -39,7 +39,7 @@ export default function OpportunityForm({
           <Text name="reference" label="Internal opportunity ID" defaultValue={o?.reference} required
             placeholder="OPP-0001" />
           <Select name="property_type" label="Property type" defaultValue={o?.property_type}
-            options={PROPERTY_TYPE_OPTIONS.filter((p) => p.value !== "open")} />
+            options={ALL_ASSET_TYPE_OPTIONS} />
           <Select name="availability" label="Availability" defaultValue={o?.availability}
             options={AVAILABILITY_STATUSES.map((s) => ({ value: s, label: AVAILABILITY_LABELS[s] }))} />
           <Text name="suburb" label="Suburb" defaultValue={o?.suburb ?? ""} />

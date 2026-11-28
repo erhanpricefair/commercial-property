@@ -66,16 +66,24 @@ export type MergeVars = Record<string, string | null | undefined>;
  * provider is configured (see `src/lib/integrations`). That keeps the request
  * fast and makes the platform provider-agnostic.
  */
-export function queueRegistrationSequence(investorId: number, vars: MergeVars): void {
+export function queueRegistrationSequence(
+  investorId: number,
+  vars: MergeVars,
+  segment: "commercial" | "house_land" = "commercial",
+): void {
   ensureEmailTemplates();
+  const keys =
+    segment === "house_land"
+      ? ["house_land_welcome", "house_land_education", "house_land_invitation"]
+      : ["investor_welcome", "investor_education", "investor_invitation"];
   const templates = getDb()
     .prepare(
       `SELECT * FROM email_templates
-        WHERE key IN ('investor_welcome','investor_education','investor_invitation')
+        WHERE key IN (${keys.map(() => "?").join(",")})
           AND is_active = 1
         ORDER BY delay_hours`,
     )
-    .all() as EmailTemplateRow[];
+    .all(...keys) as EmailTemplateRow[];
 
   for (const t of templates) {
     queueCommunication({

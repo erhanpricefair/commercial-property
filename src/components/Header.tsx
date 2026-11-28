@@ -3,16 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SITE } from "@/lib/site";
+import { SEGMENT, SEGMENT_COPY, SITE } from "@/lib/site";
 import { CONVERSION_EVENTS, trackEvent } from "@/lib/analytics";
 
-const NAV = [
+const COMMERCIAL_NAV = [
   { href: "/how-it-works", label: "How It Works" },
   { href: "/why-commercial-property", label: "Why Commercial" },
   { href: "/opportunities", label: "Opportunity Types" },
   { href: "/resources", label: "Resources" },
   { href: "/guide", label: "Investor Guide" },
 ];
+
+// The house and land deployment links only to its own pages.
+const HOUSE_LAND_NAV = [
+  { href: "/house-and-land#how-it-works", label: "How It Works" },
+  { href: "/first-home-buyer-house-and-land", label: "First Home Buyers" },
+  { href: "/house-and-land-packages-melbourne", label: "Packages" },
+  { href: "/construction-loan-stages-explained", label: "Finance" },
+];
+
+const NAV = SEGMENT === "house_land" ? HOUSE_LAND_NAV : COMMERCIAL_NAV;
 
 export default function Header() {
   const pathname = usePathname();
@@ -63,7 +73,7 @@ export default function Header() {
             }
             className="btn-primary hidden !min-h-[2.75rem] px-5 text-sm sm:inline-flex"
           >
-            See Current Opportunities
+            {SEGMENT_COPY.primaryCta}
           </Link>
           <button
             type="button"
@@ -110,7 +120,7 @@ export default function Header() {
               }
               className="btn-primary mt-4"
             >
-              See Current Opportunities
+              {SEGMENT_COPY.primaryCta}
             </Link>
             <Link href="/contact" className="btn-secondary mt-2 mb-3">
               Talk to us
