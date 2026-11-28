@@ -246,8 +246,18 @@ describe("house and land emails", () => {
     }
   });
 
-  test("the welcome email discloses that a builder may pay a fee", () => {
+  test("the welcome email says the service is free and discloses the developer commission", () => {
     const welcome = hl.find((t) => t.key === "house_land_welcome");
-    assert.ok(welcome && /fee/i.test(welcome.body));
+    assert.ok(welcome && /free/i.test(welcome.body), "says it is free for buyers");
+    assert.ok(welcome && /commission/i.test(welcome.body), "discloses the commission");
+    assert.ok(welcome && /developer|builder/i.test(welcome.body), "says who pays it");
+  });
+
+  test("every 'does it cost me anything' answer discloses the commission", () => {
+    const answers = [
+      ...HOUSE_LAND_PAGES.flatMap((p) => p.faqs),
+    ].filter((f) => /cost (me )?anything|charge me/i.test(f.q));
+    assert.ok(answers.length > 0);
+    for (const a of answers) assert.ok(/commission/i.test(a.a), a.q);
   });
 });

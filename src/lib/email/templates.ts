@@ -152,7 +152,7 @@ Here's what happens next. We compare your details against the house and land opt
 
 If nothing suitable is available right now, we'll keep your details on file and contact you when something relevant comes up. There's no obligation at any stage, and you can update or withdraw your details at any time by replying to this email.
 
-Where a builder or developer pays us a fee if you buy through us, we'll tell you before you make any decision.
+Our service is free for you. We're paid a commission by the developer or builder when you buy a package through us, and we'll always tell you that before you make any decision.
 
 Kind regards,
 {{siteName}}

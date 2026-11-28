@@ -13,6 +13,7 @@ import {
 import { CONVERSION_EVENTS, trackEvent } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 import { SITE } from "@/lib/site";
+import BrandMark from "@/components/BrandMark";
 import type { Campaign } from "@/lib/content/campaigns";
 
 const ART = {
@@ -67,10 +68,7 @@ export default function CampaignPage({ campaign }: { campaign: Campaign }) {
         <div className="container-page flex h-14 items-center justify-between">
           <span className="flex items-center gap-2.5">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink-900" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M3 21V9l7-4.5V21" stroke="#FBFAF8" strokeWidth="1.8" strokeLinejoin="round" />
-                <path d="M10 21V11l7 4v6" stroke="#9C7A46" strokeWidth="1.8" strokeLinejoin="round" />
-              </svg>
+              <BrandMark size={campaign.segment === "house_land" ? 20 : 16} />
             </span>
             <span className="text-sm font-semibold text-ink-900">{SITE.name}</span>
           </span>

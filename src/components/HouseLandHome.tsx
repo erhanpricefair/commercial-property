@@ -54,7 +54,7 @@ const FAQS = [
   },
   {
     q: "Does it cost anything to register?",
-    a: "No, and there's no obligation to buy. If a builder or developer pays us a fee when someone buys through us, we'll tell you before you decide.",
+    a: "No. Our service is free for buyers, and there's no obligation to buy. We're paid a commission by the developer or builder when you buy a package through us, and we'll always tell you that before you decide.",
   },
   {
     q: "Do you give financial advice?",
@@ -86,7 +86,7 @@ export default function HouseLandHome() {
               <ul className="mt-8 space-y-2 text-[0.9375rem] text-ink-700">
                 <li>Two-minute registration</li>
                 <li>Melbourne and regional Victoria</li>
-                <li>No obligation to buy</li>
+                <li>Free for buyers. No obligation to buy</li>
               </ul>
             </div>
 

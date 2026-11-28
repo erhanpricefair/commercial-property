@@ -16,8 +16,8 @@ export const SEGMENT: "commercial" | "house_land" =
 const HL = SEGMENT === "house_land";
 
 export const SITE = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME ?? (HL ? "House & Land Access" : "Commercial Investor Access"),
-  shortName: process.env.NEXT_PUBLIC_SITE_SHORT_NAME ?? (HL ? "House & Land" : "Investor Access"),
+  name: process.env.NEXT_PUBLIC_SITE_NAME ?? (HL ? "House and Land Direct" : "Commercial Investor Access"),
+  shortName: process.env.NEXT_PUBLIC_SITE_SHORT_NAME ?? (HL ? "H&L Direct" : "Investor Access"),
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com.au").replace(/\/$/, ""),
   tagline: HL
     ? "Find new house and land options that may suit your budget."
@@ -29,7 +29,7 @@ export const SITE = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   region: "Melbourne, Victoria",
   legalName:
-    process.env.NEXT_PUBLIC_LEGAL_NAME ?? (HL ? "House & Land Access" : "Commercial Investor Access"),
+    process.env.NEXT_PUBLIC_LEGAL_NAME ?? (HL ? "House and Land Direct" : "Commercial Investor Access"),
   abn: process.env.NEXT_PUBLIC_ABN ?? "",
 } as const;
 

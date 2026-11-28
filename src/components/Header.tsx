@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SEGMENT, SEGMENT_COPY, SITE } from "@/lib/site";
+import BrandMark from "@/components/BrandMark";
 import { CONVERSION_EVENTS, trackEvent } from "@/lib/analytics";
 
 const COMMERCIAL_NAV = [
@@ -136,11 +137,7 @@ export default function Header() {
 function Mark() {
   return (
     <span className="grid h-9 w-9 place-items-center rounded-lg bg-ink-900" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M3 21V9l7-4.5V21" stroke="#FBFAF8" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M10 21V11l7 4v6" stroke="#9C7A46" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M2 21h20" stroke="#FBFAF8" strokeWidth="1.7" strokeLinecap="round" />
-      </svg>
+      <BrandMark size={SEGMENT === "house_land" ? 22 : 18} />
     </span>
   );
 }

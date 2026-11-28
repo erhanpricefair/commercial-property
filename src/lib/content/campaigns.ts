@@ -305,7 +305,7 @@ const HOUSE_LAND_CAMPAIGNS: Campaign[] = [
       },
       {
         q: "Do you charge me for this?",
-        a: "No. If a builder or developer pays us a fee when someone buys through us, we'll tell you before you decide.",
+        a: "No. Our service is free for buyers. We're paid a commission by the developer or builder when you buy a package through us, and we'll always tell you that before you decide.",
       },
     ],
     formHeading: "See what may suit your budget",

@@ -45,12 +45,15 @@ serves the house and land hub at `/house-and-land` and the guides.
 1. **Confirm what you are allowed to advertise.** Pages describe categories
    only: no builder, estate, address or package. Keep it that way unless your
    agreements say otherwise.
-2. **Confirm the fee disclosure** in `house_land_welcome` matches your real
-   arrangement with builders.
+2. **Fee disclosure (done).** Copy says the service is free for buyers and
+   that the developer or builder pays a commission. Keep it that way.
 3. **Check your licensing position** (state rules on selling or taking a fee for
    property) and have a professional read the copy.
-4. **Set your brand name** (`NEXT_PUBLIC_SITE_NAME`). The default is a
-   placeholder. The logo mark is still the commercial one.
+4. **Brand: House and Land Direct.** Set as the default name, with a logo in
+   `public/brand/`. Before printing or paying for anything, check the name is
+   free: the ASIC business names register, IP Australia's trade mark search,
+   and the .com.au domain. Override with `NEXT_PUBLIC_SITE_NAME` and
+   `NEXT_PUBLIC_LEGAL_NAME` (your registered entity) if needed.
 5. **Record coverage** in `/admin/coverage` for house and land (type, suburb,
    price band). Matching is band-to-band, as for commercial. Without coverage
    nobody matches, and the owner is not told who is callable.

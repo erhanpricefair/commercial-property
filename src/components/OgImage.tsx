@@ -1,4 +1,5 @@
-import { SITE } from "@/lib/site";
+import { SEGMENT, SITE } from "@/lib/site";
+import { BRAND_COLOURS, HouseLandMarkPaths } from "@/components/BrandMark";
 
 /**
  * Shared Open Graph card, rendered to PNG by `next/og`.
@@ -40,10 +41,16 @@ export function OgCard({ eyebrow, title, note }: { eyebrow: string; title: strin
             marginRight: 18,
           }}
         >
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-            <path d="M3 21V9l7-4.5V21" stroke="#FBFAF8" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M10 21V11l7 4v6" stroke="#B99A60" strokeWidth="1.8" strokeLinejoin="round" />
-          </svg>
+          {SEGMENT === "house_land" ? (
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <HouseLandMarkPaths {...BRAND_COLOURS.onDark} />
+            </svg>
+          ) : (
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M3 21V9l7-4.5V21" stroke="#FBFAF8" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M10 21V11l7 4v6" stroke="#B99A60" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+          )}
         </div>
         <div style={{ display: "flex", fontSize: 26, color: "#FBFAF8", fontWeight: 600 }}>
           {SITE.name}

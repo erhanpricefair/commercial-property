@@ -71,7 +71,7 @@ export const HOUSE_LAND_PAGES: LandingPage[] = [
       },
       {
         q: "Does it cost me anything to register?",
-        a: "No, and there's no obligation to buy. If a builder or developer pays us a fee when someone buys through us, we'll tell you before you decide.",
+        a: "No. Our service is free for buyers, and there's no obligation to buy. We're paid a commission by the developer or builder when you buy a package through us, and we'll always tell you that before you decide.",
       },
     ],
     related: [

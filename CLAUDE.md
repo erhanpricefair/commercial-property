@@ -144,9 +144,10 @@ code.
 - Outside the calculator, grants and concessions are described, never
   quantified, and the calculator never includes grants. The figures and
   eligibility change, and a stale number on a page is worse than none.
-- The house and land welcome email says a builder may pay a fee. That is a
-  disclosure, not marketing: do not remove it. Confirm it matches the real
-  arrangement before launch.
+- House and Land Direct is free for buyers and paid a commission by the
+  developer or builder. Every place a buyer asks what it costs (welcome email,
+  FAQs, ad pages) says both, and tests assert it. That is a disclosure, not
+  marketing: never drop the commission half to make the copy shorter.
 
 ## Conventions
 
