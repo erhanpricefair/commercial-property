@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="160" viewBox="0 0 760 160" fill="none">
-  <rect width="760" height="160" fill="#14161A"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" fill="none">
+  <rect width="640" height="160" fill="#14161A"/>
   <rect x="16" y="16" width="128" height="128" rx="29" fill="#2C323A"/>
   <svg x="30" y="30" width="100" height="100" viewBox="0 0 24 24" fill="none">
   <path d="M4.6 11.4 12 5l7.4 6.4" stroke="#FBFAF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7,6 +7,6 @@
   <path d="M3 18.2h16.6" stroke="#C3A26A" stroke-width="1.8" stroke-linecap="round"/>
   <path d="M17.6 15.9l2.5 2.3-2.5 2.3" stroke="#C3A26A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
-  <text x="172" y="86" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="650" letter-spacing="-0.5" fill="#FBFAF8">House and Land Direct</text>
-  <text x="174" y="124" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="5" fill="#C3A26A">MELBOURNE &amp; VICTORIA</text>
+  <text x="172" y="88" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="650" letter-spacing="-1" fill="#FBFAF8">EstateMatch<tspan fill="#C3A26A">Vic</tspan></text>
+  <text x="175" y="125" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="4.5" fill="#A9ADB3">HOUSE &amp; LAND · MATCHED TO YOU</text>
 </svg>

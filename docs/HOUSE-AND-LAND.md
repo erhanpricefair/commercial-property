@@ -49,11 +49,12 @@ serves the house and land hub at `/house-and-land` and the guides.
    that the developer or builder pays a commission. Keep it that way.
 3. **Check your licensing position** (state rules on selling or taking a fee for
    property) and have a professional read the copy.
-4. **Brand: House and Land Direct.** Set as the default name, with a logo in
-   `public/brand/`. Before printing or paying for anything, check the name is
-   free: the ASIC business names register, IP Australia's trade mark search,
-   and the .com.au domain. Override with `NEXT_PUBLIC_SITE_NAME` and
-   `NEXT_PUBLIC_LEGAL_NAME` (your registered entity) if needed.
+4. **Brand: EstateMatch Vic** (estatematchvic.com.au). Set as the default
+   name, with a logo in `public/brand/estatematch-vic-*`. Before printing or
+   paying for anything, check the name is free: the ASIC business names
+   register, IP Australia's trade mark search, and the domain. Override with
+   `NEXT_PUBLIC_SITE_NAME` and `NEXT_PUBLIC_LEGAL_NAME` (your registered
+   entity) if needed.
 5. **Record coverage** in `/admin/coverage` for house and land (type, suburb,
    price band). Matching is band-to-band, as for commercial. Without coverage
    nobody matches, and the owner is not told who is callable.

@@ -4,8 +4,8 @@ import { SEGMENT } from "@/lib/site";
  * The logo mark for each business, drawn on a 24×24 grid.
  *
  * Abstract by rule (see CLAUDE.md): a generic house outline, never a picture
- * of a real building. House and Land Direct is a house sitting on a land line
- * that runs straight out into an arrow — land to home, direct.
+ * of a real building. EstateMatch Vic is a house sitting on a land line that
+ * runs straight out into an arrow — from the right block to your new home.
  *
  * Paths only, no CSS, so the same marks work in the header, in `next/og`
  * images (which support a subset of SVG) and in the favicon.
